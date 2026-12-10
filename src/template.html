@@ -59,6 +59,14 @@ img{max-width:100%}
 .notice{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 14px;font-weight:700}
 .notice[hidden]{display:none}
 .sp{display:block;image-rendering:auto}
+/* Celular: alvos de toque com pelo menos 40-44 px */
+@media (max-width:640px){
+  .btn{min-height:44px}
+  .btn.small{min-height:40px;padding:6px 16px}
+  details.panel summary{padding:10px 0}
+  .chips label{padding:8px 14px;min-height:40px}
+  .chips input[type=checkbox]{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
