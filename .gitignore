@@ -3,6 +3,18 @@ WhatsApp*
 Meus fi do trabalho.jpeg
 *.xlsx
 referencias/
+# Da pasta fotos, só sobem as fotos usadas no site
+fotos/*
+!fotos/marelo.jpg
+!fotos/jurandir.jpg
+!fotos/betovi.jpg
+!fotos/sander.jpg
+!fotos/lobinho.jpg
+!fotos/sorriso.jpg
+!fotos/tonhao.jpg
+!fotos/canela.jpg
+!fotos/pururu.jpg
+!fotos/momento-*.jpg
 # Anotações para o Claude Code
 CLAUDE.md
 .claude/
