@@ -9,6 +9,14 @@
 <meta property="og:description" content="Vacinas, vermífugo e antipulga dos cães, com lembretes e arte para compartilhar.">
 <meta property="og:image" content="https://mirianniz-debug.github.io/MeusFi/fotos/momento-turma.jpg">
 <meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="48x48" href="icones/favicon-48.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="theme-color" content="#FFE9A8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meus Fí">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:search" content="Meus Fí é um painel para acompanhar vacinas, vermífugo e antipulga dos cachorros, os da Secretaria de Obras e os de casa. Mostra a tabela de cada cão, o que está atrasado ou perto do prazo, registra doses com um toque, gera a arte para compartilhar com os cães escolhidos e um arquivo de lembretes para a agenda. Visual de cartaz pastel em creme, amarelo e verde-água, com desenhos de cachorros, ossinhos e patinhas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,6 +119,24 @@ img{max-width:100%}
 </div>
 <div id="tiles"></div>
 </header>
+
+<div id="instalar" class="instalar" hidden>
+<style>
+.instalar{display:flex;align-items:center;gap:14px;background:var(--surface);border:2.5px solid var(--tan);border-radius:22px;padding:12px 14px;position:relative}
+.instalar[hidden]{display:none}
+.instalar img{width:56px;height:56px;border-radius:14px;flex:none}
+.instalar .txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.instalar .txt b{font-family:var(--font-display);font-size:19px;line-height:1.15}
+.instalar .txt span{font-size:14px;color:var(--muted);font-weight:700}
+.instalar .inst-x{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-size:24px;font-weight:800;color:var(--muted);flex:none}
+.instalar .inst-x:focus-visible{outline:3px solid var(--brand)}
+@media (max-width:480px){.instalar{flex-wrap:wrap}.instalar .txt{flex-basis:calc(100% - 130px)}.instalar #inst-btn{order:5;flex:1}}
+</style>
+<img src="icones/icone-192.png" alt="">
+<div class="txt"><b>Instale o Meus Fí como app</b><span id="inst-txt">Abre direto pelo ícone da patinha, até sem internet.</span></div>
+<button class="btn small" id="inst-btn" type="button">Instalar</button>
+<button class="inst-x" id="inst-x" type="button" aria-label="Agora não">×</button>
+</div>
 
 <div id="aviso" class="notice" hidden></div>
 
@@ -887,6 +913,33 @@ $("bk-arq").addEventListener("change",async e=>{
     el("button",{class:"btn small ghost",type:"button",onclick:()=>box.replaceChildren()},"Cancelar")));
 });
 
+/* ---------- instalar como app (só fora do Claude) ---------- */
+function prepararApp(){
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+  const jaApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(jaApp)return;
+  const CH_FECHOU="meus-fi:instalar-fechado";
+  let fechou=null;try{fechou=localStorage.getItem(CH_FECHOU)}catch(e){}
+  if(fechou&&diasAte(hoje(),fechou)<30)return;
+  const box=$("instalar");let pedido=null;
+  $("inst-x").addEventListener("click",()=>{box.hidden=true;try{localStorage.setItem(CH_FECHOU,hoje())}catch(e){}});
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedido=e;$("inst-btn").hidden=false;box.hidden=false});
+  $("inst-btn").addEventListener("click",async()=>{
+    if(!pedido)return;
+    pedido.prompt();
+    try{const r=await pedido.userChoice;if(r.outcome==="accepted")box.hidden=true}catch(e){}
+    pedido=null;
+  });
+  window.addEventListener("appinstalled",()=>{box.hidden=true});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios){
+    $("inst-txt").textContent="No Safari, toque em Compartilhar e depois em \u201cAdicionar à Tela de Início\u201d.";
+    $("inst-btn").hidden=true;box.hidden=false;
+  }
+}
+
 /* ---------- ligação ---------- */
 function renderTudo(){renderResumo();renderTurma();renderAgenda();renderLote();renderGrupos();renderConfig();renderArteControles();renderDados();agendarArte()}
 $("bulk-go").addEventListener("click",async()=>{
@@ -912,7 +965,8 @@ $("dl-ics").addEventListener("click",()=>{
 
 (async function iniciar(){
   montarTopo();renderMomentos();renderTudo();
-  const fav=el("link",{rel:"icon",type:"image/png",href:"data:image/png;base64,"+SPR.paw.b});document.head.append(fav);
+  if(!NO_CLAUDE){const fav=el("link",{rel:"icon",type:"image/png",href:"data:image/png;base64,"+SPR.paw.b});document.head.append(fav)}
+  else prepararApp();
   await carregarImagens();
   if(document.fonts&&document.fonts.load){try{await Promise.all(["700 56px Fredoka","800 22px Nunito","600 17px Nunito"].map(f=>document.fonts.load(f)))}catch(e){}}
   renderTudo();
