@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus Fí</title>
+<meta name="description" content="Painel de vacinas, vermífugo e antipulga dos cães da Secretaria de Obras de Jaguariúna e dos cães de casa.">
+<meta property="og:title" content="Meus Fí · Cuidados e Saúde">
+<meta property="og:description" content="Vacinas, vermífugo e antipulga dos cães, com lembretes e arte para compartilhar.">
+<meta property="og:image" content="https://mirianniz-debug.github.io/MeusFi/fotos/momento-1.jpg">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="Meus Fí é um painel para acompanhar vacinas, vermífugo e antipulga dos cachorros, os da Secretaria de Obras e os de casa. Mostra a tabela de cada cão, o que está atrasado ou perto do prazo, registra doses com um toque, gera a arte para compartilhar com os cães escolhidos e um arquivo de lembretes para a agenda. Visual de cartaz pastel em creme, amarelo e verde-água, com desenhos de cachorros, ossinhos e patinhas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: cartaz creme com manchas pastel, faixa de título, tabelas em linhas arredondadas como na arte da Mirian. */
+:root{
+  --bg:#FFF6DA; --surface:#FFFFFF; --ink:#2B2A33; --muted:#6B6A75;
+  --tan:#D2B16A; --tan-soft:#E8D9A8; --sun:#FFE9A8; --mint:#DCEFE6;
+  --brand:#1F8A82; --brand-ink:#FFFFFF; --coral:#E5566D;
+  --bad:#B3261E; --bad-bg:#FDE4E1; --warn:#8A5300; --warn-bg:#FFEFC2; --ok:#1E6B43; --ok-bg:#DDF2E5;
+  --font-display:'Fredoka','Nunito',system-ui,sans-serif; --font-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#221F1A; --surface:#2E2A23; --ink:#F6EFDC; --muted:#BDB59F; --tan:#B8954A; --tan-soft:#4C4431; --sun:#4F4425; --mint:#25423A;
+  --brand:#5CC7BC; --brand-ink:#10312E; --coral:#FF8FA0;
+  --bad:#FFB4AB; --bad-bg:#4A2220; --warn:#FFD98A; --warn-bg:#4A3A12; --ok:#9BE0B8; --ok-bg:#1F3D2C; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#221F1A; --surface:#2E2A23; --ink:#F6EFDC; --muted:#BDB59F; --tan:#B8954A; --tan-soft:#4C4431; --sun:#4F4425; --mint:#25423A;
+  --brand:#5CC7BC; --brand-ink:#10312E; --coral:#FF8FA0;
+  --bad:#FFB4AB; --bad-bg:#4A2220; --warn:#FFD98A; --warn-bg:#4A3A12; --ok:#9BE0B8; --ok-bg:#1F3D2C; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:
+  radial-gradient(circle at 0 0,var(--mint) 0 230px,transparent 231px) no-repeat,
+  radial-gradient(circle at 100% 0,var(--sun) 0 260px,transparent 261px) no-repeat,
+  radial-gradient(circle at 0 100%,var(--mint) 0 190px,transparent 191px) no-repeat,
+  radial-gradient(circle at 100% 100%,var(--sun) 0 210px,transparent 211px) no-repeat,
+  var(--bg);
+  color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+img{max-width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 56px;display:flex;flex-direction:column;gap:30px}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:8px 18px;font-weight:800}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--tan-soft)}
+.btn.small{padding:4px 12px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.none{background:var(--tan-soft);color:var(--muted)}
+.muted{color:var(--muted)}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 14px;font-weight:700}
+.notice[hidden]{display:none}
+.sp{display:block;image-rendering:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header id="topo">
+<style>
+#topo{position:relative;display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.marca{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--ink)}
+.palco{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:10px;padding:46px 0 0}
+.fita{position:relative;background:var(--sun);border:3.5px solid var(--tan);border-radius:30px;padding:16px 18px 14px;text-align:center;box-shadow:0 10px 0 -4px rgba(180,140,60,.25)}
+.fita h1{font-size:clamp(26px,5.6vw,54px);line-height:1.05;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .32em}
+.fita h1 .pal{display:inline-flex}
+.fita h1 .l{-webkit-text-stroke:7px #fff;paint-order:stroke fill;letter-spacing:.02em}
+.fita p{margin:6px 0 0;font-weight:800;color:#6B5B2E;font-size:clamp(14px,2.6vw,24px)}
+.dark-fix{display:none}
+.mascL,.mascR{align-self:end}
+.mascL img,.mascR img{width:clamp(70px,13vw,136px);height:auto}
+.enfeites{grid-column:1/-1;display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,5vw,64px);padding:4px 0 0}
+.enfeites img{height:clamp(26px,5vw,44px);width:auto}
+.osso{position:absolute;top:2px;width:clamp(40px,7vw,78px);height:auto}
+.osso.e{left:-4px;transform:rotate(-8deg)}.osso.d{right:-4px;transform:rotate(12deg)}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--surface);border:2.5px solid var(--tan-soft);border-radius:22px;padding:10px 16px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-family:var(--font-display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--muted);font-weight:800}
+.tile.bad b{color:var(--bad)}.tile.warn b{color:var(--warn)}
+@media (max-width:640px){
+  .palco{grid-template-columns:1fr 1fr;padding-top:40px}
+  .fita{grid-column:1/-1;grid-row:1}
+  .mascL{grid-row:2;justify-self:start}.mascR{grid-row:2;justify-self:end}
+  .enfeites{grid-row:3;gap:12px}
+  #tiles{gap:8px}.tile{padding:8px 12px}.tile b{font-size:28px}
+}
+</style>
+<div class="palco">
+<div class="mascL" id="mascL"></div>
+<div class="fita"><h1 id="titulo-fita" aria-label="Meus Fí"></h1><p>Cuidados e Saúde • Acompanhamento</p></div>
+<div class="mascR" id="mascR"></div>
+<div class="enfeites" id="enfeites" aria-hidden="true"></div>
+<span id="ossoE"></span><span id="ossoD"></span>
+</div>
+<div id="tiles"></div>
+</header>
+
+<div id="aviso" class="notice" hidden></div>
+
+<section id="turma" aria-labelledby="h-turma">
+<style>
+#turma{display:flex;flex-direction:column;gap:12px}
+#turma h2,#momentos h2{font-size:28px}
+.turma-lista{display:flex;gap:14px;overflow-x:auto;padding:6px 4px 10px;scroll-snap-type:x proximity}
+@media (min-width:760px){.turma-lista{flex-wrap:wrap;overflow:visible;justify-content:center;gap:10px}}
+.retrato{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:106px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;scroll-snap-align:start}
+.retrato .aro{width:96px;height:96px;border-radius:50%;border:4px solid var(--surface);box-shadow:0 0 0 3px var(--tan);overflow:hidden;background:var(--mint);display:grid;place-items:center;transition:transform .2s ease}
+.retrato.casa .aro{box-shadow:0 0 0 3px var(--brand)}
+.retrato .aro img{width:100%;height:100%;object-fit:cover;display:block}
+.retrato .aro img.des{object-fit:contain;padding:6px}
+.retrato:hover .aro{transform:translateY(-3px) rotate(-2deg)}
+.retrato:focus-visible .aro{outline:3px solid var(--brand);outline-offset:3px}
+.retrato b{font-family:var(--font-display);font-size:18px;line-height:1.1}
+.retrato span{font-size:12px;color:var(--muted);font-weight:800;line-height:1.2}
+.legenda-turma{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--muted)}
+.legenda-turma i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){.retrato .aro{transition:none}.retrato:hover .aro{transform:none}}
+</style>
+<h2 id="h-turma">Conheça a turma</h2>
+<div class="turma-lista" id="turma-lista"></div>
+<div class="legenda-turma"><span><i style="background:var(--tan)"></i>Secretaria de Obras</span><span><i style="background:var(--brand)"></i>Cães de casa</span></div>
+</section>
+
+<section id="agenda" aria-labelledby="h-agenda">
+<style>
+#agenda{display:flex;flex-direction:column;gap:14px}
+#agenda h2,.grupo-caes h2,#arte h2{font-size:28px}
+#agenda-list{display:flex;flex-direction:column;gap:18px}
+.grupo{display:flex;flex-direction:column;gap:8px}
+.grupo>h3{font-family:var(--font-body);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.task{display:grid;grid-template-columns:62px 1fr auto;gap:4px 14px;align-items:center;background:var(--surface);border:2.5px solid var(--tan-soft);border-radius:22px;padding:8px 16px 8px 8px}
+.task.bad{background:var(--bad-bg);border-color:transparent}.task.warn{background:var(--warn-bg);border-color:transparent}
+.cal{border-radius:16px;background:var(--sun);text-align:center;padding:8px 0 7px;line-height:1}
+.task.bad .cal,.task.warn .cal{background:var(--surface)}
+.cal b{display:block;font-family:var(--font-display);font-size:26px;font-variant-numeric:tabular-nums}
+.cal span{display:block;margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.task .what b{display:block;font-size:17px}
+.task .what span{font-size:14px;color:var(--muted);font-weight:700}
+.task .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:560px){.task{grid-template-columns:62px 1fr}.task .act{grid-column:1/-1;justify-content:flex-start}}
+details.panel{background:var(--surface);border:2.5px solid var(--tan-soft);border-radius:22px;padding:12px 18px}
+details.panel summary{cursor:pointer;font-weight:800}
+.form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:12px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:800;color:var(--muted)}
+.form input,.form select,.form textarea{border:2px solid var(--tan-soft);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;min-width:0;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips label{display:flex;gap:6px;align-items:center;background:var(--bg);border:2px solid var(--tan-soft);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800;color:var(--ink)}
+</style>
+<h2 id="h-agenda">O que vem pela frente</h2>
+<div id="agenda-list"></div>
+<details class="panel" id="bulk">
+<summary>Registrar uma dose para vários cães</summary>
+<div class="form">
+<label>O que foi dado<select id="bulk-item"></select></label>
+<label>Data<input type="date" id="bulk-date"></label>
+<button class="btn" id="bulk-go" type="button">Registrar</button>
+</div>
+<div class="chips" id="bulk-dogs"></div>
+</details>
+</section>
+
+<section id="cards" aria-label="Tabela dos cães">
+<style>
+#grupos{display:flex;flex-direction:column;gap:34px}
+.grupo-caes{display:flex;flex-direction:column;gap:12px}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:minmax(220px,2fr) minmax(86px,.7fr) repeat(4,minmax(112px,1fr));align-items:center}
+.thead{background:var(--sun);border:3px solid var(--tan);border-radius:24px;font-weight:800;text-align:center;font-size:15px;line-height:1.15;min-height:64px}
+.thead>div{padding:8px 6px}
+.thead .c-dog{display:flex;align-items:center;gap:8px;padding-left:16px;text-align:left;font-size:17px}
+.linhas{display:flex;flex-direction:column;gap:12px}
+.linha{background:var(--surface);border:3px solid var(--tan-soft);border-radius:24px;min-height:128px;overflow:hidden}
+.linha>*{min-width:0}
+.c-dog{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 14px}
+.c-dog .foto{width:92px;flex:none;display:grid;place-items:center}
+.c-dog .foto img.des{width:92px;height:auto}
+.c-dog .foto .ph{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center}
+.c-dog .foto .ph img{width:38px;height:auto}
+.c-dog .foto img.redonda{width:84px;height:84px;object-fit:cover;border-radius:50%;border:3px solid var(--sun)}
+.c-dog .nm{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}
+.c-dog .nm b{font-size:22px;line-height:1.1;font-family:var(--font-display)}
+.c-dog .nm span{font-size:14px;color:var(--muted);font-weight:700}
+.c-dog .nm .btn{margin-top:4px}
+.c-peso{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;font-size:17px;font-weight:800;align-self:stretch;justify-content:center;border-left:2px solid var(--tan-soft)}
+.cel{all:unset;box-sizing:border-box;cursor:pointer;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;text-align:center;border-left:2px solid var(--tan-soft);min-width:0}
+.cel:focus-visible{outline:3px solid var(--brand);outline-offset:-3px;border-radius:12px}
+.cel .dt{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.cel .st{font-size:13px;font-weight:800;color:var(--muted)}
+.cel .sub{font-size:12px;font-weight:700;color:var(--muted)}
+.cel .rot{display:none;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.cel.bad{background:var(--bad-bg)}.cel.bad .dt,.cel.bad .st{color:var(--bad)}
+.cel.warn{background:var(--warn-bg)}.cel.warn .dt,.cel.warn .st{color:var(--warn)}
+.cel.ok .st{color:var(--ok)}
+.cel[aria-expanded="true"]{box-shadow:inset 0 0 0 3px var(--brand)}
+.painel-item,.edit{grid-column:1/-1;background:var(--bg);border-top:2px solid var(--tan-soft);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.painel-item .titulo{font-weight:800}
+.obs{grid-column:1/-1;border-top:2px solid var(--tan-soft);background:var(--bg);padding:10px 16px;font-size:14px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.obs b{font-weight:800;color:var(--muted)}
+.form textarea{width:100%;resize:vertical;font:inherit;font-weight:600}
+.form label.larga{flex:1 1 100%}
+.painel-item .form,.edit .form{margin-top:0}
+@media (max-width:900px){
+  .thead{display:none}
+  .cols{grid-template-columns:1fr 1fr}
+  .c-dog{grid-column:1/-1}
+  .c-peso{grid-column:1/-1;flex-direction:row;justify-content:center;border-left:0;border-top:2px solid var(--tan-soft);padding:8px}
+  .cel{border-top:2px solid var(--tan-soft)}
+  .cel:nth-of-type(odd){border-left:0}
+  .cel .rot{display:block}
+}
+</style>
+<div id="grupos"></div>
+</section>
+
+<section id="arte" aria-labelledby="h-arte">
+<style>
+#arte{display:flex;flex-direction:column;gap:14px}
+.arte-grid{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:22px;align-items:start}
+#art-canvas{width:100%;height:auto;border-radius:20px;border:3px solid var(--tan-soft);background:#FFF6DA}
+.arte-side{display:flex;flex-direction:column;gap:14px}
+.arte-side p{margin:0}
+.arte-side h3{font-size:20px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.arte-side .form{margin-top:0}
+.arte-side .form label{flex:1 1 220px}
+@media (max-width:780px){.arte-grid{grid-template-columns:1fr}}
+</style>
+<h2 id="h-arte">Arte para compartilhar</h2>
+<div class="arte-grid">
+<canvas id="art-canvas" width="1080" height="1500" role="img" aria-label="Prévia da arte com a tabela dos cães escolhidos"></canvas>
+<div class="arte-side">
+<div>
+<h3>Quais cães entram na arte?</h3>
+<div class="chips" id="art-dogs"></div>
+<div class="btn-row" style="margin-top:10px">
+<button class="btn small ghost" id="sel-obra" type="button">Só da Secretaria</button>
+<button class="btn small ghost" id="sel-casa" type="button">Só de casa</button>
+<button class="btn small ghost" id="sel-todos" type="button">Todos</button>
+</div>
+</div>
+<div class="form">
+<label>Título<input type="text" id="art-titulo" maxlength="40"></label>
+<label>Mensagem no rodapé<input type="text" id="art-msg" maxlength="90" value="Obrigado a todos que ajudam a cuidar dos nossos meninos."></label>
+<label>Coluna do antipulga mostra
+<select id="art-mode"><option value="ultima">Última aplicação</option><option value="proxima">Próxima aplicação</option></select></label>
+</div>
+<div class="btn-row"><button class="btn" id="dl-png" type="button">Baixar imagem</button></div>
+<p class="muted" id="png-msg" role="status"></p>
+<h3>Lembretes na agenda</h3>
+<p class="muted">Gera um arquivo .ics com todas as datas futuras e os avisos antes de cada uma, incluindo o aviso para pedir o antipulga. Abra o arquivo no celular ou importe no Google Agenda.</p>
+<div class="btn-row"><button class="btn" id="dl-ics" type="button">Baixar lembretes</button></div>
+<p class="muted" id="ics-msg" role="status"></p>
+</div>
+</div>
+<details class="panel" id="cfg">
+<summary>Intervalos e avisos</summary>
+<div class="form" id="cfg-form"></div>
+</details>
+<details class="panel" id="dados" hidden>
+<summary>Seus dados e cópia de segurança</summary>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+<p style="margin:0">Os dados ficam guardados <b>neste navegador, neste aparelho</b>. Se abrir o site em outro celular ou computador, ou limpar o histórico do navegador, ele volta para os dados iniciais. Baixe uma cópia de vez em quando e, se precisar, restaure-a no outro aparelho.</p>
+<p class="muted" id="bk-quando" style="margin:0"></p>
+<div class="btn-row">
+<button class="btn small" id="bk-baixar" type="button">Baixar cópia dos dados</button>
+<button class="btn small ghost" id="bk-escolher" type="button">Restaurar uma cópia</button>
+<input type="file" id="bk-arq" accept=".json,application/json" hidden>
+</div>
+<div id="bk-confirma"></div>
+<p class="muted" id="bk-msg" role="status" style="margin:0"></p>
+</div>
+</details>
+</section>
+
+<section id="momentos" aria-labelledby="h-momentos">
+<style>
+#momentos{display:flex;flex-direction:column;gap:14px}
+.mosaico{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mosaico button{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:22px;overflow:hidden;border:3px solid var(--tan-soft);background:var(--surface);aspect-ratio:4/5}
+.mosaico button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.mosaico img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.mosaico button:hover img{transform:scale(1.03)}
+@media (prefers-reduced-motion:reduce){.mosaico img{transition:none}.mosaico button:hover img{transform:none}}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(34,31,26,.86);display:none;align-items:center;justify-content:center;padding:20px}
+.lb.open{display:flex}
+.lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(92vw,900px)}
+.lb img{max-width:100%;max-height:80vh;border-radius:18px;border:4px solid #FFF6DA;background:#FFF6DA}
+.lb figcaption{color:#FFF6DA;font-weight:800;text-align:center}
+.lb-x{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:0;background:#FFE9A8;color:#2B2A33;font-size:28px;font-weight:800;line-height:1}
+.rodape{text-align:center;color:var(--muted);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
+.rodape b{font-family:var(--font-display);font-size:22px;color:var(--ink)}
+</style>
+<h2 id="h-momentos">Momentos</h2>
+<div class="mosaico" id="mosaico"></div>
+</section>
+
+<footer class="rodape"><b>Cuidar é um ato de amor!</b><span>Obrigada a todos que ajudam a cuidar dos nossos meninos · Jaguariúna/SP</span></footer>
+
+</div>
+
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+<button class="lb-x" id="lb-x" type="button" aria-label="Fechar">×</button>
+<figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+</div>
+
+<script>
+"use strict";
+const IMG_B64 = __DOGS__;
+const SPR = __SPR__;
+const FOTOS = [["marelo","Marelo"],["jurandir","Jurandir"],["betovi","Betovi"],["sander","Sander"],["lobinho","Lobinho"],["sorriso","Sorriso"],["tonhao","Tonhão"],["canela","Canela"],["pururu","Pururu"]];
+const GRUPOS = [{k:"obra",titulo:"Cães da Secretaria de Obras",auto:"Meus Fí"},{k:"casa",titulo:"Cães de casa",auto:"Meus cães"}];
+const ITENS = [
+  {k:"v10",label:"V10",spr:"isyr",meses:12,aviso:7,cab:["Próxima","V10"]},
+  {k:"raiva",label:"Raiva",spr:"ivial",meses:12,aviso:7,cab:["Raiva"]},
+  {k:"vermifugo",label:"Vermífugo",spr:"ipill",meses:3,aviso:3,cab:["Vermífugo"]},
+  {k:"antipulga",label:"Antipulga e carrapatos",spr:"iflea",meses:2,aviso:30,cab:["Antipulga e","Carrapatos"]}
+];
+const CFG_PADRAO = Object.fromEntries(ITENS.map(i=>[i.k,{meses:i.meses,aviso:i.aviso}]));
+const RETRATOS = new Set(["marelo","jurandir","betovi","sander","lobinho","sorriso","tonhao","canela","pururu"]);
+const MOMENTOS = [
+  ["momento-1.jpg",562,1000,"A turma descansando na calçada da Secretaria de Obras"],
+  ["momento-2.jpg",692,1000,"Pose para a foto em grupo"],
+  ["momento-3.jpg",801,1000,"De roupinha, pronto para o frio"],
+  ["momento-4.jpg",562,1000,"Soneca no banco de madeira"],
+  ["momento-5.jpg",1000,562,"Cochilo na almofada, de olho na janela"],
+  ["momento-6.jpg",1000,650,"Carinha de quem quer colo"]
+];
+
+/* ---------- modo fora do Claude: dados guardados no navegador ---------- */
+const SEMENTE = {dogs:__SEED_DOGS__, config:__SEED_CFG__};
+const NO_CLAUDE = typeof claude==="undefined" || !claude || typeof claude.use!=="function";
+const CHAVE = "meus-fi:dados";
+function bancoLocal(){
+  let est=null, salvaOk=true;
+  try{est=JSON.parse(localStorage.getItem(CHAVE)||"null")}catch(e){salvaOk=false}
+  if(!est||!Array.isArray(est.dogs))est=structuredClone(SEMENTE);
+  const ouv={dogs:new Set(),cfg:new Set()};
+  const cl=o=>structuredClone(o);
+  const snapDogs=()=>({empty:!est.dogs.length,metadata:{fromCache:false},docs:est.dogs.map(d=>({id:d.id,data:()=>cl(d)}))});
+  const snapCfg=()=>({exists:!!est.config,data:()=>cl(est.config||{})});
+  const emitir=()=>queueMicrotask(()=>{ouv.dogs.forEach(f=>f(snapDogs()));ouv.cfg.forEach(f=>f(snapCfg()))});
+  function gravar(){
+    try{localStorage.setItem(CHAVE,JSON.stringify(est));salvaOk=true}
+    catch(e){salvaOk=false;emitir();throw e}
+    emitir();
+  }
+  return{
+    salvaOk:()=>salvaOk,
+    exportar:()=>cl(est),
+    substituir(novo){est=cl(novo);gravar()},
+    marcarCopia(){est.ultimaCopia=hoje();try{localStorage.setItem(CHAVE,JSON.stringify(est))}catch(e){}},
+    collection(){return{onSnapshot(cb){ouv.dogs.add(cb);queueMicrotask(()=>cb(snapDogs()));return()=>ouv.dogs.delete(cb)}}},
+    doc(caminho){
+      const [col,id]=caminho.split("/");
+      return{
+        async set(v){
+          if(col==="dogs"){const i=est.dogs.findIndex(d=>d.id===id);const c=cl(v);if(i<0)est.dogs.push(c);else est.dogs[i]=c}
+          else est.config=cl(v);
+          gravar();
+        },
+        async delete(){if(col==="dogs")est.dogs=est.dogs.filter(d=>d.id!==id);gravar()},
+        onSnapshot(cb){ouv.cfg.add(cb);queueMicrotask(()=>cb(snapCfg()));return()=>ouv.cfg.delete(cb)}
+      };
+    }
+  };
+}
+
+/* ---------- datas ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hoje=()=>iso(new Date());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const diasAte=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const fmt=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"sem data";
+const fmtCurto=s=>s.slice(8,10)+"/"+s.slice(5,7);
+function somaMeses(s,n){const d=parse(s),dia=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);
+  const ult=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(dia,ult));return iso(d)}
+function somaDias(s,n){const d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+function situacao(data,aviso){
+  if(!data)return{cls:"none",txt:"sem data"};
+  const n=diasAte(data,hoje());
+  if(n<0)return{cls:"bad",txt:"atrasado "+(-n)+(-n===1?" dia":" dias")};
+  if(n===0)return{cls:"warn",txt:"hoje"};
+  if(n<=aviso)return{cls:"warn",txt:"em "+n+(n===1?" dia":" dias")};
+  return{cls:"ok",txt:"em "+n+" dias"};
+}
+
+/* ---------- estado ---------- */
+let db=null, dogs=[], cfg=structuredClone(CFG_PADRAO), fonte="carregando";
+let abertoItem=null, abertoCao=null, confirmaRemover=null;
+let artSel=null, tituloSujo=false, fotoPendente=undefined;
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(k==="class")e.className=v;
+    else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,"");
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()){if(kid==null||kid===false)continue;e.append(kid.nodeType?kid:document.createTextNode(kid))}
+  return e;
+}
+function ico(k,h){const s=SPR[k];return el("img",{class:"sp",src:"data:image/png;base64,"+s.b,alt:"",height:h,width:Math.round(s.w*h/s.h)})}
+const podeGravar=()=>!!db&&(fonte==="db"||fonte==="vazio");
+function aviso(txt){const a=$("aviso");a.textContent=txt||"";a.hidden=!txt}
+const grupoDe=d=>d.grupo||"obra";
+
+async function gravarCao(d){
+  if(!podeGravar())return;
+  try{await db.doc("dogs/"+d.id).set(d)}catch(e){aviso("Não consegui salvar agora. Tente de novo em instantes.")}
+}
+function registrar(d,k,data){
+  const it=d[k]||{};
+  it.ultima=data; it.proxima=somaMeses(data,cfg[k].meses); delete it.pedido; d[k]=it;
+  return gravarCao(d);
+}
+function nomesGrupo(lista){
+  if(lista.length===dogs.length&&dogs.length>1)return "Todos os "+dogs.length+" cães";
+  return lista.map(d=>d.nome).join(", ");
+}
+
+/* ---------- tarefas ---------- */
+function tarefas(){
+  const mapa=new Map();
+  const add=(tipo,k,data,d)=>{const key=tipo+"|"+k+"|"+data;if(!mapa.has(key))mapa.set(key,{tipo,k,data,dogs:[]});mapa.get(key).dogs.push(d)};
+  for(const d of dogs)for(const it of ITENS){
+    const x=d[it.k]; if(!x||!x.proxima)continue;
+    add("dose",it.k,x.proxima,d);
+    if(it.k==="antipulga"&&!x.pedido)add("pedir",it.k,somaDias(x.proxima,-cfg.antipulga.aviso),d);
+  }
+  return [...mapa.values()].sort((a,b)=>a.data.localeCompare(b.data)||(a.tipo==="pedir"?-1:1));
+}
+
+/* ---------- topo ---------- */
+const PAL=["#E8743B","#F2B134","#2FA39A","#E5566D","#6A8FD8"];
+function montarTopo(){
+  const h=$("titulo-fita");let i=0;
+  for(const palavra of "Meus Fí".toUpperCase().split(" ")){
+    h.append(el("span",{class:"pal","aria-hidden":"true"},[...palavra].map(ch=>el("span",{class:"l",style:"color:"+PAL[i++%PAL.length]},ch))));
+  }
+  $("mascL").replaceChildren(ico("mascL",138)); $("mascR").replaceChildren(ico("mascR",145));
+  for(const im of [...$("mascL").querySelectorAll("img"),...$("mascR").querySelectorAll("img")]){im.removeAttribute("height");im.removeAttribute("width")}
+  $("enfeites").replaceChildren(ico("bowl",40),ico("paw",34),ico("wrench",38),ico("beat",34),ico("kit",44),ico("heart",26));
+  const e=ico("boneL",60),d=ico("boneR",62);
+  for(const [im,c] of [[e,"e"],[d,"d"]]){im.removeAttribute("height");im.removeAttribute("width");im.className="osso "+c}
+  $("ossoE").replaceChildren(e);$("ossoD").replaceChildren(d);
+}
+function renderResumo(){
+  let atrasados=0,logo=0;
+  for(const d of dogs)for(const it of ITENS){
+    const s=situacao(d[it.k]&&d[it.k].proxima,cfg[it.k].aviso);
+    if(s.cls==="bad")atrasados++; else if(s.cls==="warn")logo++;
+  }
+  $("tiles").replaceChildren(
+    el("div",{class:"tile"+(atrasados?" bad":"")},el("b",{},String(atrasados)),el("span",{},atrasados===1?"dose atrasada":"doses atrasadas")),
+    el("div",{class:"tile"+(logo?" warn":"")},el("b",{},String(logo)),el("span",{},"perto do prazo")),
+    el("div",{class:"tile"},el("b",{},String(dogs.length)),el("span",{},dogs.length===1?"cão no painel":"cães no painel")));
+}
+
+/* ---------- agenda ---------- */
+const MESES=["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+function cartaoTarefa(t){
+  const item=ITENS.find(i=>i.k===t.k);
+  const dose=t.tipo==="dose";
+  const s=situacao(t.data,dose?cfg[t.k].aviso:7);
+  const aplicar=dose?null:somaDias(t.data,cfg.antipulga.aviso);
+  const acao=dose
+    ?el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{for(const d of t.dogs)await registrar(d,t.k,hoje())}},"Dei hoje")
+    :el("button",{class:"btn small ghost",type:"button",disabled:!podeGravar(),onclick:async()=>{for(const d of t.dogs){d.antipulga.pedido=true;await gravarCao(d)}}},"Já pedi");
+  return el("div",{class:"task "+(s.cls==="bad"||s.cls==="warn"?s.cls:"")},
+    el("div",{class:"cal"},el("b",{},t.data.slice(8,10)),el("span",{},MESES[Number(t.data.slice(5,7))-1]+" "+t.data.slice(2,4))),
+    el("div",{class:"what"},el("b",{},dose?item.label:"Pedir antipulga"),
+      el("span",{},(dose?"":"para aplicar em "+fmtCurto(aplicar)+" · ")+nomesGrupo(t.dogs))),
+    el("div",{class:"act"},el("span",{class:"pill "+s.cls},s.txt),acao));
+}
+function renderAgenda(){
+  const box=$("agenda-list");box.replaceChildren();
+  const ts=tarefas();
+  if(!ts.length){box.append(el("p",{class:"muted"},"Nenhuma data cadastrada ainda."));return}
+  const urg=[],breve=[],depois=[];
+  for(const t of ts){
+    const s=situacao(t.data,t.tipo==="dose"?cfg[t.k].aviso:7);
+    if(s.cls==="bad"||s.cls==="warn")urg.push(t);
+    else if(diasAte(t.data,hoje())<=60)breve.push(t); else depois.push(t);
+  }
+  const grupo=(titulo,lista)=>lista.length?el("div",{class:"grupo"},el("h3",{},titulo),lista.map(cartaoTarefa)):null;
+  box.append(grupo("Atenção agora",urg),grupo("Nos próximos 60 dias",breve));
+  if(depois.length)box.append(el("details",{class:"panel"},el("summary",{},"Mais adiante ("+depois.length+")"),
+    el("div",{class:"grupo",style:"margin-top:12px"},depois.map(cartaoTarefa))));
+}
+
+/* ---------- registro em lote ---------- */
+function renderLote(){
+  const sel=$("bulk-item"),prev=sel.value;
+  sel.replaceChildren(...ITENS.map(i=>el("option",{value:i.k},i.label)));
+  if(prev)sel.value=prev;
+  if(!$("bulk-date").value)$("bulk-date").value=hoje();
+  const marcados=new Set([...document.querySelectorAll("#bulk-dogs input:checked")].map(x=>x.value));
+  const primeira=!document.querySelector("#bulk-dogs input");
+  $("bulk-dogs").replaceChildren(...dogs.map(d=>el("label",{},
+    el("input",{type:"checkbox",value:d.id,checked:primeira||marcados.has(d.id)}),d.nome)));
+  $("bulk-go").disabled=!podeGravar();
+}
+
+/* ---------- tabela dos cães ---------- */
+const FOTO_OK=s=>typeof s==="string"&&s.startsWith("data:image/jpeg;base64,");
+function fotoEl(d){
+  let im;
+  if(FOTO_OK(d.fotoData))im=el("img",{class:"redonda",src:d.fotoData,alt:"Foto de "+d.nome});
+  else if(d.foto&&IMG_B64[d.foto])im=el("img",{class:"des",src:"data:image/png;base64,"+IMG_B64[d.foto],alt:"Desenho de "+d.nome});
+  else im=el("div",{class:"ph"},ico("paw",40));
+  return el("div",{class:"foto"},im);
+}
+function celula(d,it){
+  const x=d[it.k]||{};
+  const s=situacao(x.proxima,cfg[it.k].aviso);
+  const chave=d.id+":"+it.k, aberto=abertoItem===chave;
+  const cel=el("button",{class:"cel "+s.cls,type:"button","aria-expanded":aberto?"true":"false",
+    onclick:()=>{abertoItem=aberto?null:chave;renderGrupos()}},
+    el("span",{class:"rot"},it.label.replace(" e carrapatos","")),
+    ico(it.spr,36),
+    el("span",{class:"dt"},x.proxima?fmt(x.proxima):"sem data"),
+    el("span",{class:"st"},s.txt),
+    it.k==="antipulga"&&x.proxima?el("span",{class:"sub"},"pedir até "+fmtCurto(somaDias(x.proxima,-cfg.antipulga.aviso))+(x.pedido?" (já pedido)":"")):null);
+  let painel=null;
+  if(aberto){
+    const u=el("input",{type:"date",id:"u-"+chave,value:x.ultima||""});
+    const p=el("input",{type:"date",id:"p-"+chave,value:x.proxima||""});
+    painel=el("div",{class:"painel-item"},
+      el("div",{class:"titulo"},it.label+" · "+d.nome),
+      el("div",{class:"btn-row",style:"display:flex;gap:8px;flex-wrap:wrap"},
+        el("button",{class:"btn",type:"button",disabled:!podeGravar(),onclick:async()=>{abertoItem=null;await registrar(d,it.k,hoje());renderTudo()}},"Dei hoje")),
+      el("div",{class:"form"},el("label",{},"Última dose",u),el("label",{},"Próxima dose",p),
+        el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{
+          d[it.k]={...x,ultima:u.value||undefined,proxima:p.value||undefined};
+          if(!u.value)delete d[it.k].ultima; if(!p.value)delete d[it.k].proxima;
+          abertoItem=null;await gravarCao(d);renderTudo()}},"Salvar datas"),
+        el("button",{class:"btn small ghost",type:"button",onclick:()=>{abertoItem=null;renderGrupos()}},"Fechar")));
+  }
+  return{cel,painel};
+}
+function lerFoto(file){
+  return new Promise((ok,no)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();
+      im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=240;
+        c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);ok(c.toDataURL("image/jpeg",.82))};
+      im.onerror=no;im.src=fr.result};
+    fr.onerror=no;fr.readAsDataURL(file);
+  });
+}
+function editorCao(d){
+  const nome=el("input",{type:"text",id:"n-"+d.id,value:d.nome||""});
+  const ap=el("input",{type:"text",id:"a-"+d.id,value:d.apelido||""});
+  const kg=el("input",{type:"number",id:"k-"+d.id,min:"0",step:"0.5",value:d.peso??""});
+  const obs=el("textarea",{id:"o-"+d.id,rows:"3",maxlength:"500",placeholder:"Ex.: castrado, tem alergia a picada de pulga, medo de trovão"},d.obs||"");
+  const grupo=el("select",{id:"g-"+d.id},...GRUPOS.map(g=>el("option",{value:g.k},g.titulo)));grupo.value=grupoDe(d);
+  const foto=el("select",{id:"f-"+d.id},el("option",{value:""},"Sem desenho"),...FOTOS.map(f=>el("option",{value:f[0]},f[1])));
+  foto.value=d.foto||"";
+  const msg=el("span",{class:"muted",role:"status"},FOTO_OK(d.fotoData)?"Foto salva.":"");
+  const arq=el("input",{type:"file",id:"fa-"+d.id,accept:"image/*",onchange:async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{fotoPendente=await lerFoto(f);msg.textContent="Foto pronta. Toque em Salvar."}catch(err){msg.textContent="Não consegui ler essa imagem."}}});
+  const semFoto=FOTO_OK(d.fotoData)?el("button",{class:"btn small ghost",type:"button",onclick:()=>{fotoPendente=null;msg.textContent="A foto será removida ao salvar."}},"Remover foto"):null;
+  const rem=confirmaRemover===d.id
+    ?el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{
+        confirmaRemover=null;abertoCao=null;
+        try{await db.doc("dogs/"+d.id).delete()}catch(e){aviso("Não consegui remover agora.")}}},"Confirmar remoção")
+    :el("button",{class:"btn small ghost",type:"button",onclick:()=>{confirmaRemover=d.id;renderGrupos()}},"Remover cão");
+  return el("div",{class:"edit"},el("div",{class:"form"},
+    el("label",{},"Nome",nome),el("label",{},"Apelido",ap),el("label",{},"Peso (kg)",kg),
+    el("label",{},"Grupo",grupo),el("label",{},"Desenho",foto),el("label",{},"Foto do seu aparelho",arq),el("label",{class:"larga"},"Observações",obs)),
+    el("div",{class:"form"},msg,semFoto,
+    el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{
+      d.nome=nome.value.trim()||"Sem nome";d.apelido=ap.value.trim();d.grupo=grupo.value;
+      if(kg.value==="")delete d.peso;else d.peso=Number(kg.value);
+      d.foto=foto.value;
+      const o=obs.value.trim();if(o)d.obs=o;else delete d.obs;
+      if(fotoPendente===null)delete d.fotoData; else if(fotoPendente)d.fotoData=fotoPendente;
+      fotoPendente=undefined;abertoCao=null;await gravarCao(d);renderTudo()}},"Salvar"),
+    el("button",{class:"btn small ghost",type:"button",onclick:()=>{fotoPendente=undefined;abertoCao=null;confirmaRemover=null;renderGrupos()}},"Cancelar"),
+    rem));
+}
+function linhaCao(d){
+  const cels=ITENS.map(it=>celula(d,it));
+  return el("article",{class:"linha cols"},
+    el("div",{class:"c-dog"},fotoEl(d),
+      el("div",{class:"nm"},el("b",{},d.nome),d.apelido?el("span",{},"("+d.apelido+")"):null,
+        el("button",{class:"btn small ghost",type:"button",onclick:()=>{abertoCao=abertoCao===d.id?null:d.id;fotoPendente=undefined;confirmaRemover=null;renderGrupos()}},"Editar"))),
+    el("div",{class:"c-peso"},ico("iscale",34),el("span",{},d.peso?"~"+d.peso+" kg":"—")),
+    cels.map(c=>c.cel),
+    cels.map(c=>c.painel),
+    d.obs&&abertoCao!==d.id?el("div",{class:"obs"},el("b",{},"Observações: "),d.obs):null,
+    abertoCao===d.id?editorCao(d):null);
+}
+async function novoCao(grupo){
+  if(!podeGravar())return;
+  const id="d"+Date.now().toString(36);
+  const novo={id,ordem:dogs.reduce((m,d)=>Math.max(m,d.ordem||0),0)+1,nome:"Novo cão",apelido:"",foto:"",grupo};
+  abertoCao=id;await gravarCao(novo);
+}
+function renderGrupos(){
+  const box=$("grupos");box.replaceChildren();
+  for(const g of GRUPOS){
+    const lista=dogs.filter(d=>grupoDe(d)===g.k);
+    const cab=el("div",{class:"thead cols"},
+      el("div",{class:"c-dog"},ico("ihead",34),"Doguinho"),el("div",{},"Peso"),
+      ITENS.map(it=>el("div",{},it.cab.flatMap((t,i)=>i?[el("br"),t]:[t]))));
+    box.append(el("section",{class:"grupo-caes"},
+      el("div",{class:"head-row"},el("h2",{},g.titulo),
+        el("button",{class:"btn ghost small",type:"button",disabled:!podeGravar(),onclick:()=>novoCao(g.k)},"Adicionar cão")),
+      lista.length?el("div",{class:"linhas"},cab,lista.map(linhaCao)):el("p",{class:"muted"},"Nenhum cão neste grupo ainda.")));
+  }
+}
+
+/* ---------- intervalos ---------- */
+function renderConfig(){
+  const f=$("cfg-form");f.replaceChildren();
+  const campos={};
+  for(const it of ITENS){
+    const m=el("input",{type:"number",min:"1",max:"60",id:"cm-"+it.k,value:cfg[it.k].meses});
+    const a=el("input",{type:"number",min:"0",max:"90",id:"ca-"+it.k,value:cfg[it.k].aviso});
+    campos[it.k]=[m,a];
+    f.append(el("label",{},it.label+": repetir a cada (meses)",m),el("label",{},"avisar antes (dias)",a));
+  }
+  f.append(el("button",{class:"btn",type:"button",disabled:!podeGravar(),onclick:async()=>{
+    const novo={};
+    for(const it of ITENS)novo[it.k]={meses:Math.max(1,Number(campos[it.k][0].value)||it.meses),aviso:Math.max(0,Number(campos[it.k][1].value)||0)};
+    try{await db.doc("config/itens").set(novo)}catch(e){aviso("Não consegui salvar os intervalos agora.")}}},"Salvar intervalos"));
+}
+
+/* ---------- escolha dos cães da arte ---------- */
+function selecionados(){return dogs.filter(d=>artSel&&artSel.has(d.id))}
+function tituloAuto(){
+  const gs=new Set(selecionados().map(grupoDe));
+  if(gs.size===1)return GRUPOS.find(g=>g.k===[...gs][0]).auto;
+  return "Nossos cães";
+}
+function renderArteControles(){
+  if(artSel===null&&dogs.length&&(fonte==="db"||fonte==="vazio"||fonte==="exemplo"))artSel=new Set(dogs.filter(d=>grupoDe(d)==="obra").map(d=>d.id));
+  if(artSel)artSel=new Set([...artSel].filter(id=>dogs.some(d=>d.id===id)));
+  $("art-dogs").replaceChildren(...dogs.map(d=>el("label",{},
+    el("input",{type:"checkbox",value:d.id,checked:!!(artSel&&artSel.has(d.id)),onchange:e=>{
+      if(!artSel)artSel=new Set();
+      if(e.target.checked)artSel.add(d.id);else artSel.delete(d.id);
+      if(!tituloSujo)$("art-titulo").value=tituloAuto();
+      agendarArte()}}),d.nome)));
+  if(!tituloSujo)$("art-titulo").value=tituloAuto();
+  $("dl-png").disabled=!selecionados().length;
+}
+function escolher(fn){artSel=new Set(dogs.filter(fn).map(d=>d.id));if(!tituloSujo)$("art-titulo").value=tituloAuto();renderArteControles();agendarArte()}
+
+/* ---------- arte (canvas) ---------- */
+const SPIM={}, FOTOIM=new Map();
+function carregar(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
+async function carregarImagens(){
+  const ps=[];
+  for(const [k,b] of Object.entries(IMG_B64))ps.push(carregar("data:image/png;base64,"+b).then(i=>{if(i)SPIM["d_"+k]=i}));
+  for(const [k,s] of Object.entries(SPR))ps.push(carregar("data:image/png;base64,"+s.b).then(i=>{if(i)SPIM[k]=i}));
+  await Promise.all(ps);
+}
+function fotoDe(d){
+  if(!FOTO_OK(d.fotoData))return null;
+  const key=d.id+":"+d.fotoData.length;
+  if(!FOTOIM.has(key)){FOTOIM.set(key,null);carregar(d.fotoData).then(i=>{FOTOIM.set(key,i);agendarArte()})}
+  return FOTOIM.get(key);
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function bola(c,x,y,r,cor){c.fillStyle=cor;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function sp(c,k,x,y,h,alinha){const i=SPIM[k];if(!i)return 0;const w=i.width*h/i.height;c.drawImage(i,alinha==="c"?x-w/2:x,y,w,h);return w}
+const COR_ART={bad:"#B3261E",warn:"#9A5B00",ok:"#2B2A33",none:"#8A8A93"};
+function desenharArte(cv){
+  const modo=$("art-mode").value,lista=selecionados();
+  const titulo=($("art-titulo").value||"Nossos cães").toUpperCase();
+  const W=1080,linha=134,gap=12,topo=292,cab=86,n=Math.max(lista.length,1);
+  const H=topo+cab+gap+n*(linha+gap)+170;
+  cv.width=W;cv.height=H;
+  const c=cv.getContext("2d");
+  c.fillStyle="#FFF6DA";c.fillRect(0,0,W,H);
+  bola(c,0,0,250,"#DCEFE6");bola(c,W,0,270,"#FFE9A8");bola(c,0,H,200,"#DCEFE6");bola(c,W,H,220,"#FFE9A8");
+  sp(c,"boneL",26,22,70);sp(c,"boneR",W-26-76,20,72);
+  // faixa do título
+  rr(c,232,58,616,138,30);c.fillStyle="#FFE9A8";c.fill();c.lineWidth=4;c.strokeStyle="#D2B16A";c.stroke();
+  const pal=["#E8743B","#F2B134","#2FA39A","#E5566D","#6A8FD8"];
+  let fs=54;c.textBaseline="alphabetic";c.textAlign="left";
+  const medir=()=>{c.font="700 "+fs+"px Fredoka, Nunito, sans-serif";return [...titulo].reduce((a,ch)=>a+c.measureText(ch).width,0)};
+  while(medir()>560&&fs>26)fs-=2;
+  const ws=[...titulo].map(ch=>c.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0);
+  let x=(W-tot)/2,k=0;
+  [...titulo].forEach((ch,i)=>{c.lineJoin="round";c.lineWidth=Math.max(6,fs/7);c.strokeStyle="#FFFFFF";c.strokeText(ch,x,58+80);if(ch!==" "){c.fillStyle=pal[k++%pal.length];c.fillText(ch,x,58+80)}x+=ws[i]});
+  c.textAlign="center";c.fillStyle="#6B5B2E";c.font="800 26px Nunito, sans-serif";
+  c.fillText("Cuidados e Saúde • Acompanhamento",W/2,58+116);
+  sp(c,"mascL",64,86,176);sp(c,"mascR",W-64-150,82,182);
+  // enfeites sob a faixa
+  const en=[["bowl",246,44],["paw",360,38],["wrench",460,40],["beat",568,38],["kit",668,50],["heart",772,30]];
+  for(const [kk,ex,h] of en)sp(c,kk,ex,250-h+10,h);
+  // cabeçalho da tabela
+  const col=[40,350,450,600,750,900,1040];
+  rr(c,40,topo,1000,cab,26);c.fillStyle="#FFE9A8";c.fill();c.lineWidth=4;c.strokeStyle="#D2B16A";c.stroke();
+  sp(c,"ihead",58,topo+cab/2-19,38);
+  c.textAlign="left";c.fillStyle="#2B2A33";c.font="800 24px Nunito, sans-serif";c.fillText("Doguinho",168,topo+cab/2+8);
+  c.textAlign="center";c.font="800 22px Nunito, sans-serif";
+  const cabs=[["Peso"],["Próxima","V10"],["Raiva"],["Vermífugo"],modo==="ultima"?["Antipulga e","Carrapatos"]:["Próxima","antipulga"]];
+  cabs.forEach((t,i)=>{
+    const cx=(col[i+1]+col[i+2])/2;
+    if(t.length===1)c.fillText(t[0],cx,topo+cab/2+8);
+    else{c.fillText(t[0],cx,topo+cab/2-4);c.fillText(t[1],cx,topo+cab/2+22)}
+  });
+  if(!lista.length){c.fillStyle="#6B6A75";c.font="700 28px Nunito, sans-serif";c.fillText("Escolha pelo menos um cão",W/2,topo+cab+90)}
+  lista.forEach((d,r)=>{
+    const y=topo+cab+gap+r*(linha+gap),cy=y+linha/2;
+    rr(c,40,y,1000,linha,26);c.fillStyle="#FFFFFF";c.fill();c.lineWidth=3.5;c.strokeStyle="#E3D2A0";c.stroke();
+    c.save();rr(c,40,y,1000,linha,26);c.clip();
+    c.strokeStyle="#EADFB8";c.lineWidth=2;
+    for(const cx of [350,450,600,750,900]){c.beginPath();c.moveTo(cx,y);c.lineTo(cx,y+linha);c.stroke()}
+    c.restore();
+    // foto ou desenho
+    const ft=fotoDe(d),des=SPIM["d_"+d.foto];
+    if(ft){c.save();c.beginPath();c.arc(104,cy,48,0,7);c.clip();const s=Math.min(ft.width,ft.height);c.drawImage(ft,(ft.width-s)/2,(ft.height-s)/2,s,s,56,cy-48,96,96);c.restore();c.lineWidth=4;c.strokeStyle="#FFE9A8";c.beginPath();c.arc(104,cy,48,0,7);c.stroke()}
+    else if(des)c.drawImage(des,54,cy-des.height/2-4,des.width*1.0,des.height*1.0);
+    else{bola(c,104,cy,40,"#DCEFE6");sp(c,"paw",104,cy-20,40,"c")}
+    c.textAlign="left";c.fillStyle="#2B2A33";c.font="800 28px Nunito, sans-serif";
+    c.fillText(d.nome,170,d.apelido?cy-2:cy+10,170);
+    if(d.apelido){c.fillStyle="#6B6A75";c.font="700 19px Nunito, sans-serif";c.fillText("("+d.apelido+")",170,cy+26,170)}
+    c.textAlign="center";
+    sp(c,"iscale",400,cy-48,46,"c");
+    c.fillStyle="#2B2A33";c.font="800 24px Nunito, sans-serif";c.fillText(d.peso?"~"+d.peso+" kg":"—",400,cy+30);
+    const ks=[["v10","isyr"],["raiva","ivial"],["vermifugo","ipill"],["antipulga","iflea"]];
+    ks.forEach(([kk,ic],j)=>{
+      const x0=(col[j+2]+col[j+3])/2,it=d[kk]||{};
+      const ultima=kk==="antipulga"&&modo==="ultima";
+      const data=ultima?it.ultima:it.proxima;
+      const s=situacao(it.proxima,cfg[kk].aviso);
+      sp(c,ic,x0,cy-50,42,"c");
+      c.fillStyle=ultima?COR_ART.ok:COR_ART[s.cls];c.font="800 23px Nunito, sans-serif";
+      c.fillText(data?fmt(data):"—",x0,cy+22);
+      c.font="700 16px Nunito, sans-serif";
+      if(ultima&&it.proxima){c.fillStyle="#6B6A75";c.fillText("próxima "+fmtCurto(it.proxima),x0,cy+46)}
+      else if(!ultima&&(s.cls==="bad"||s.cls==="warn")){c.fillStyle=COR_ART[s.cls];c.fillText(s.txt,x0,cy+46)}
+    });
+  });
+  const fy=topo+cab+gap+n*(linha+gap)+52;
+  c.fillStyle="#2B2A33";c.font="700 36px Fredoka, Nunito, sans-serif";
+  const t1="Cuidar é um ato de amor!";const w1=c.measureText(t1).width;
+  c.fillText(t1,W/2-18,fy);sp(c,"heart",W/2-18+w1/2+10,fy-26,30);
+  c.fillStyle="#2B2A33";c.font="600 22px Nunito, sans-serif";c.fillText(($("art-msg").value||"").slice(0,90),W/2,fy+38);
+  c.fillStyle="#6B6A75";c.font="600 17px Nunito, sans-serif";c.fillText("Atualizado em "+fmt(hoje()),W/2,fy+68);
+  sp(c,"paw",40,H-62,36);sp(c,"paw",W-76,H-62,36);
+}
+let tArte=0;
+function agendarArte(){clearTimeout(tArte);tArte=setTimeout(()=>desenharArte($("art-canvas")),60)}
+
+/* ---------- arquivos ---------- */
+function dobrar(l){if(l.length<=74)return l;const p=[l.slice(0,74)];let i=74;while(i<l.length){p.push(" "+l.slice(i,i+73));i+=73}return p.join("\r\n")}
+const esc=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+const compacto=s=>s.replace(/-/g,"");
+function montarICS(){
+  const agora=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Meus Fi//PT-BR","CALSCALE:GREGORIAN","X-WR-CALNAME:Meus Fí"];
+  let n=0;
+  for(const t of tarefas()){
+    if(t.data<hoje())continue;
+    const item=ITENS.find(i=>i.k===t.k),dose=t.tipo==="dose";
+    const titulo=dose?item.label+" – "+nomesGrupo(t.dogs):"Pedir antipulga (aplicar em "+fmtCurto(somaDias(t.data,cfg.antipulga.aviso))+")";
+    const desc=nomesGrupo(t.dogs)+(dose?"":". Faça o pedido hoje para aplicar em "+fmt(somaDias(t.data,cfg.antipulga.aviso))+".");
+    L.push("BEGIN:VEVENT","UID:"+t.tipo+"-"+t.k+"-"+t.data+"-"+t.dogs.map(d=>d.id).join("")+"@meus-fi","DTSTAMP:"+agora,
+      "DTSTART;VALUE=DATE:"+compacto(t.data),"DTEND;VALUE=DATE:"+compacto(somaDias(t.data,1)),
+      "SUMMARY:"+esc(titulo),"DESCRIPTION:"+esc(desc),
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(titulo),"TRIGGER:PT9H","END:VALARM");
+    const av=dose?cfg[t.k].aviso:0;
+    if(av>0)L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc("Em "+av+" dias: "+titulo),"TRIGGER:-PT"+(av*24-9)+"H","END:VALARM");
+    L.push("END:VEVENT");n++;
+  }
+  L.push("END:VCALENDAR");
+  return{texto:L.map(dobrar).join("\r\n")+"\r\n",n};
+}
+async function salvarArquivo(nome,dados,msgId){
+  const m=$(msgId);m.textContent="";
+  if(NO_CLAUDE){
+    try{
+      const tipo=nome.endsWith(".ics")?"text/calendar":nome.endsWith(".json")?"application/json":"application/octet-stream";
+      const blob=dados instanceof Blob?dados:new Blob([dados],{type:tipo});
+      const url=URL.createObjectURL(blob);
+      const a=el("a",{href:url,download:nome,style:"display:none"});
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      m.textContent="Pronto! O arquivo foi para a pasta de downloads.";
+    }catch(e){m.textContent="Não consegui baixar agora. Tente de novo."}
+    return;
+  }
+  try{
+    const dl=await claude.use("downloads");
+    if(!dl){m.textContent="Neste modo de visualização não dá para baixar. Abra o painel pelo navegador.";return}
+    await dl.save({filename:nome,data:dados});m.textContent="Arquivo enviado para o seu aparelho.";
+  }catch(e){
+    m.textContent=e&&e.code==="declined"?"Download cancelado.":"Não consegui baixar agora. Tente de novo ou abra o painel no navegador.";
+  }
+}
+
+/* ---------- turma, momentos e foto ampliada ---------- */
+function srcRetrato(d){
+  if(FOTO_OK(d.fotoData))return{src:d.fotoData,des:false};
+  if(d.foto&&RETRATOS.has(d.foto))return{src:"fotos/"+d.foto+".jpg",des:false};
+  if(d.foto&&IMG_B64[d.foto])return{src:"data:image/png;base64,"+IMG_B64[d.foto],des:true};
+  return null;
+}
+function renderTurma(){
+  const box=$("turma-lista");
+  const lista=[...dogs].sort((a,b)=>(grupoDe(a)===grupoDe(b)?0:grupoDe(a)==="obra"?-1:1)||(a.ordem||0)-(b.ordem||0));
+  box.replaceChildren(...lista.map(d=>{
+    const r=srcRetrato(d);
+    const leg=d.nome+(d.apelido?" ("+d.apelido+")":"");
+    const img=r?el("img",{src:r.src,alt:"",class:r.des?"des":null,loading:"lazy",width:"96",height:"96"}):ico("paw",40);
+    return el("button",{class:"retrato "+grupoDe(d),type:"button","aria-label":"Ver foto de "+leg,disabled:!r,
+      onclick:()=>r&&abrirFoto(r.src,leg)},
+      el("div",{class:"aro"},img),el("b",{},d.nome),d.apelido?el("span",{},d.apelido):null);
+  }));
+}
+function renderMomentos(){
+  $("mosaico").replaceChildren(...MOMENTOS.map(([f,w,h,t])=>el("button",{type:"button","aria-label":"Ampliar foto: "+t,onclick:()=>abrirFoto("fotos/"+f,t)},
+    el("img",{src:"fotos/"+f,alt:t,width:String(w),height:String(h),loading:"lazy"}))));
+}
+let lbVolta=null;
+function abrirFoto(src,leg){
+  lbVolta=document.activeElement;
+  $("lb-img").src=src;$("lb-img").alt=leg;$("lb-cap").textContent=leg;
+  $("lb").classList.add("open");document.body.style.overflow="hidden";$("lb-x").focus();
+}
+function fecharFoto(){
+  $("lb").classList.remove("open");document.body.style.overflow="";
+  if(lbVolta&&lbVolta.focus)lbVolta.focus();
+}
+$("lb-x").addEventListener("click",fecharFoto);
+$("lb").addEventListener("click",e=>{if(e.target===$("lb"))fecharFoto()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("lb").classList.contains("open"))fecharFoto()});
+
+/* ---------- cópia de segurança (só fora do Claude) ---------- */
+function renderDados(){
+  if(!NO_CLAUDE||!db||!db.exportar)return;
+  $("dados").hidden=false;
+  const u=db.exportar().ultimaCopia;
+  $("bk-quando").textContent=u?"Última cópia baixada em "+fmt(u)+".":"Você ainda não baixou nenhuma cópia.";
+}
+$("bk-baixar").addEventListener("click",()=>{
+  if(!db||!db.exportar)return;
+  const e=db.exportar();
+  const copia={app:"meus-fi",versao:1,salvoEm:hoje(),dogs:e.dogs,config:e.config||CFG_PADRAO};
+  salvarArquivo("meus-fi-copia-"+hoje()+".json",JSON.stringify(copia,null,2),"bk-msg");
+  db.marcarCopia();renderDados();
+});
+$("bk-escolher").addEventListener("click",()=>{$("bk-arq").value="";$("bk-arq").click()});
+$("bk-arq").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const box=$("bk-confirma");box.replaceChildren();$("bk-msg").textContent="";
+  let novo;
+  try{
+    const j=JSON.parse(await f.text());
+    const lista=Array.isArray(j)?j:j.dogs;
+    if(!Array.isArray(lista)||!lista.every(d=>d&&typeof d.id==="string"&&typeof d.nome==="string"))throw 0;
+    novo={dogs:lista,config:(!Array.isArray(j)&&j.config)||cfg};
+  }catch(err){$("bk-msg").textContent="Esse arquivo não parece uma cópia do Meus Fí.";return}
+  box.append(el("div",{class:"notice",style:"display:flex;flex-wrap:wrap;gap:10px;align-items:center"},
+    "Esta cópia tem "+novo.dogs.length+(novo.dogs.length===1?" cão":" cães")+". Ela vai substituir os dados atuais deste aparelho.",
+    el("button",{class:"btn small",type:"button",onclick:()=>{
+      try{db.substituir(novo);$("bk-msg").textContent="Cópia restaurada."}catch(err){$("bk-msg").textContent="Não consegui salvar neste navegador."}
+      box.replaceChildren()}},"Substituir"),
+    el("button",{class:"btn small ghost",type:"button",onclick:()=>box.replaceChildren()},"Cancelar")));
+});
+
+/* ---------- ligação ---------- */
+function renderTudo(){renderResumo();renderTurma();renderAgenda();renderLote();renderGrupos();renderConfig();renderArteControles();renderDados();agendarArte()}
+$("bulk-go").addEventListener("click",async()=>{
+  const k=$("bulk-item").value,data=$("bulk-date").value||hoje();
+  const ids=new Set([...document.querySelectorAll("#bulk-dogs input:checked")].map(x=>x.value));
+  for(const d of dogs)if(ids.has(d.id))await registrar(d,k,data);
+});
+$("art-mode").addEventListener("change",agendarArte);
+$("art-titulo").addEventListener("input",()=>{tituloSujo=true;agendarArte()});
+$("art-msg").addEventListener("input",agendarArte);
+$("sel-obra").addEventListener("click",()=>escolher(d=>grupoDe(d)==="obra"));
+$("sel-casa").addEventListener("click",()=>escolher(d=>grupoDe(d)==="casa"));
+$("sel-todos").addEventListener("click",()=>escolher(()=>true));
+$("dl-png").addEventListener("click",()=>{
+  desenharArte($("art-canvas"));
+  $("art-canvas").toBlob(b=>{if(b)salvarArquivo("caes-"+hoje()+".png",b,"png-msg")},"image/png");
+});
+$("dl-ics").addEventListener("click",()=>{
+  const r=montarICS();
+  $("ics-msg").textContent=r.n?"":"Nenhuma data futura para lembrar.";
+  if(r.n)salvarArquivo("lembretes-meus-fi.ics",r.texto,"ics-msg");
+});
+
+(async function iniciar(){
+  montarTopo();renderMomentos();renderTudo();
+  const fav=el("link",{rel:"icon",type:"image/png",href:"data:image/png;base64,"+SPR.paw.b});document.head.append(fav);
+  await carregarImagens();
+  if(document.fonts&&document.fonts.load){try{await Promise.all(["700 56px Fredoka","800 22px Nunito","600 17px Nunito"].map(f=>document.fonts.load(f)))}catch(e){}}
+  renderTudo();
+  let chegou=false;
+  const espera=setTimeout(()=>{if(!chegou){fonte="exemplo";aviso("Não consegui carregar os dados salvos.");renderTudo()}},10000);
+  try{
+    db=NO_CLAUDE?bancoLocal():await claude.use("db");
+    if(NO_CLAUDE&&!db.salvaOk())aviso("Este navegador não está deixando salvar. As mudanças podem se perder ao fechar a página.");
+    if(!db){chegou=true;clearTimeout(espera);fonte="exemplo";aviso("Entre na sua conta Claude para ver e editar os dados salvos.");renderTudo();return}
+    db.collection("dogs").onSnapshot(snap=>{
+      if(snap.empty&&snap.metadata&&snap.metadata.fromCache)return;
+      chegou=true;clearTimeout(espera);fonte="db";
+      if(snap.empty){dogs=[];fonte="vazio";aviso("Ainda não há cães salvos. Use Adicionar cão.")}
+      else{aviso("");dogs=snap.docs.map(s=>({...s.data()})).sort((a,b)=>(a.ordem||0)-(b.ordem||0))}
+      renderTudo();
+    },()=>{if(!chegou){chegou=true;clearTimeout(espera);fonte="exemplo";aviso("Não consegui carregar os dados salvos.");renderTudo()}});
+    db.doc("config/itens").onSnapshot(s=>{
+      const v=s.exists?s.data():{};
+      cfg=Object.fromEntries(ITENS.map(i=>[i.k,{...CFG_PADRAO[i.k],...(v[i.k]||{})}]));
+      renderTudo();
+    },()=>{});
+  }catch(e){clearTimeout(espera);fonte="exemplo";aviso("Não consegui carregar os dados salvos.");renderTudo()}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+[
+  {
+    "id": "d1",
+    "ordem": 1,
+    "nome": "Marelo",
+    "apelido": "Amarelo ou Magrelo",
+    "peso": 30,
+    "foto": "marelo",
+    "grupo": "obra",
+    "v10": {
+      "proxima": "2027-07-01"
+    },
+    "raiva": {
+      "proxima": "2026-12-16"
+    },
+    "vermifugo": {
+      "proxima": "2026-12-23"
+    },
+    "antipulga": {
+      "ultima": "2026-11-23",
+      "proxima": "2027-01-23"
+    }
+  },
+  {
+    "id": "d2",
+    "ordem": 2,
+    "nome": "Jurandir",
+    "apelido": "Pintadinho",
+    "peso": 20,
+    "foto": "jurandir",
+    "grupo": "obra",
+    "v10": {
+      "proxima": "2027-07-01"
+    },
+    "raiva": {
+      "proxima": "2026-12-16"
+    },
+    "vermifugo": {
+      "proxima": "2026-12-23"
+    },
+    "antipulga": {
+      "ultima": "2026-11-23",
+      "proxima": "2027-01-23"
+    }
+  },
+  {
+    "id": "d3",
+    "ordem": 3,
+    "nome": "Betovi",
+    "apelido": "Capa Preta",
+    "peso": 30,
+    "foto": "betovi",
+    "grupo": "obra",
+    "v10": {
+      "proxima": "2027-07-01"
+    },
+    "raiva": {
+      "proxima": "2026-12-16"
+    },
+    "vermifugo": {
+      "proxima": "2026-12-23"
+    },
+    "antipulga": {
+      "ultima": "2026-11-23",
+      "proxima": "2027-01-23"
+    }
+  },
+  {
+    "id": "d4",
+    "ordem": 4,
+    "nome": "Sander",
+    "apelido": "Malhado",
+    "peso": 30,
+    "foto": "sander",
+    "grupo": "obra",
+    "v10": {
+      "proxima": "2027-09-15"
+    },
+    "raiva": {
+      "proxima": "2026-12-16"
+    },
+    "vermifugo": {
+      "proxima": "2026-12-23"
+    },
+    "antipulga": {
+      "ultima": "2026-11-23",
+      "proxima": "2027-01-23"
+    }
+  },
+  {
+    "id": "d5",
+    "ordem": 5,
+    "nome": "Lobinho",
+    "apelido": "",
+    "peso": 20,
+    "foto": "lobinho",
+    "grupo": "obra",
+    "v10": {
+      "proxima": "2027-10-02"
+    },
+    "raiva": {
+      "proxima": "2026-12-16"
+    },
+    "vermifugo": {
+      "proxima": "2026-12-23"
+    },
+    "antipulga": {
+      "ultima": "2026-11-23",
+      "proxima": "2027-01-23"
+    }
+  },
+  {
+    "id": "d6",
+    "ordem": 6,
+    "nome": "Sorriso",
+    "apelido": "Bebê",
+    "peso": 30,
+    "foto": "sorriso",
+    "grupo": "obra",
+    "v10": {
+      "proxima": "2027-11-12"
+    },
+    "raiva": {
+      "proxima": "2026-12-16"
+    },
+    "vermifugo": {
+      "proxima": "2026-12-23"
+    },
+    "antipulga": {
+      "ultima": "2026-11-23",
+      "proxima": "2027-01-23"
+    }
+  },
+  {
+    "id": "d7",
+    "ordem": 7,
+    "nome": "Tonhão",
+    "apelido": "Cachorrão",
+    "peso": 30,
+    "foto": "tonhao",
+    "grupo": "obra",
+    "v10": {
+      "proxima": "2027-11-12"
+    },
+    "raiva": {
+      "proxima": "2026-12-16"
+    },
+    "vermifugo": {
+      "proxima": "2026-12-23"
+    },
+    "antipulga": {
+      "ultima": "2026-11-23",
+      "proxima": "2027-01-23"
+    }
+  },
+  {
+    "id": "d8",
+    "ordem": 8,
+    "nome": "Canela",
+    "apelido": "",
+    "peso": 8,
+    "foto": "canela",
+    "grupo": "casa",
+    "v10": {
+      "ultima": "2026-08-08",
+      "proxima": "2027-08-08"
+    },
+    "raiva": {
+      "ultima": "2026-08-08",
+      "proxima": "2027-08-08"
+    },
+    "vermifugo": {
+      "ultima": "2026-08-01",
+      "proxima": "2026-11-01"
+    },
+    "antipulga": {
+      "ultima": "2026-08-01",
+      "proxima": "2026-10-01"
+    }
+  },
+  {
+    "id": "d9",
+    "ordem": 9,
+    "nome": "Pururu",
+    "apelido": "",
+    "peso": 16,
+    "foto": "pururu",
+    "grupo": "casa",
+    "v10": {
+      "ultima": "2026-01-23",
+      "proxima": "2027-01-23"
+    },
+    "raiva": {
+      "ultima": "2026-01-23",
+      "proxima": "2027-01-23"
+    },
+    "vermifugo": {
+      "ultima": "2026-08-01",
+      "proxima": "2026-11-01"
+    },
+    "antipulga": {
+      "ultima": "2026-08-01",
+      "proxima": "2026-10-01"
+    }
+  }
+]
