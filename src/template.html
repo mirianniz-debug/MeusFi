@@ -210,7 +210,7 @@ details.panel summary{cursor:pointer;font-weight:800}
 .linha>*{min-width:0}
 .c-dog{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 14px}
 .c-dog .foto{width:92px;flex:none;display:grid;place-items:center}
-.c-dog .foto img.des{width:92px;height:auto}
+.c-dog .foto img.des{width:auto;height:auto;max-width:92px;max-height:92px}
 .c-dog .foto .ph{width:84px;height:84px;border-radius:50%;background:var(--mint);display:grid;place-items:center}
 .c-dog .foto .ph img{width:38px;height:auto}
 .c-dog .foto img.redonda{width:84px;height:84px;object-fit:cover;border-radius:50%;border:3px solid var(--sun)}
@@ -889,7 +889,7 @@ function desenharArte(cv){
     // foto ou desenho
     const ft=fotoDe(d),des=SPIM["d_"+d.foto];
     if(ft){c.save();c.beginPath();c.arc(104,cy,48,0,7);c.clip();const s=Math.min(ft.width,ft.height);c.drawImage(ft,(ft.width-s)/2,(ft.height-s)/2,s,s,56,cy-48,96,96);c.restore();c.lineWidth=4;c.strokeStyle="#FFE9A8";c.beginPath();c.arc(104,cy,48,0,7);c.stroke()}
-    else if(des)c.drawImage(des,54,cy-des.height/2-4,des.width*1.0,des.height*1.0);
+    else if(des)c.drawImage(des,107-des.width/4,cy-des.height/4-4,des.width/2,des.height/2);
     else{bola(c,104,cy,40,"#DCEFE6");sp(c,"paw",104,cy-20,40,"c")}
     c.textAlign="left";c.fillStyle="#2B2A33";c.font="800 28px Nunito, sans-serif";
     c.fillText(d.nome,170,d.apelido?cy-2:cy+10,170);
