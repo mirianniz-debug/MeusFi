@@ -16,7 +16,7 @@
 <style>
 /* Layout: cartaz creme com manchas pastel, faixa de título, tabelas em linhas arredondadas como na arte da Mirian. */
 :root{
-  --bg:#FFF6DA; --surface:#FFFFFF; --ink:#2B2A33; --muted:#6B6A75;
+  --bg:#FFFDF7; --surface:#FFFFFF; --blob-mint:#EEF8F3; --blob-sun:#FFF6DC; --ink:#2B2A33; --muted:#6B6A75;
   --tan:#D2B16A; --tan-soft:#E8D9A8; --sun:#FFE9A8; --mint:#DCEFE6;
   --brand:#1F8A82; --brand-ink:#FFFFFF; --coral:#E5566D;
   --bad:#B3261E; --bad-bg:#FDE4E1; --warn:#8A5300; --warn-bg:#FFEFC2; --ok:#1E6B43; --ok-bg:#DDF2E5;
@@ -25,19 +25,19 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#221F1A; --surface:#2E2A23; --ink:#F6EFDC; --muted:#BDB59F; --tan:#B8954A; --tan-soft:#4C4431; --sun:#4F4425; --mint:#25423A;
-  --brand:#5CC7BC; --brand-ink:#10312E; --coral:#FF8FA0;
+  --brand:#5CC7BC; --brand-ink:#10312E; --blob-mint:#25423A; --blob-sun:#4F4425; --coral:#FF8FA0;
   --bad:#FFB4AB; --bad-bg:#4A2220; --warn:#FFD98A; --warn-bg:#4A3A12; --ok:#9BE0B8; --ok-bg:#1F3D2C; color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#221F1A; --surface:#2E2A23; --ink:#F6EFDC; --muted:#BDB59F; --tan:#B8954A; --tan-soft:#4C4431; --sun:#4F4425; --mint:#25423A;
-  --brand:#5CC7BC; --brand-ink:#10312E; --coral:#FF8FA0;
+  --brand:#5CC7BC; --brand-ink:#10312E; --blob-mint:#25423A; --blob-sun:#4F4425; --coral:#FF8FA0;
   --bad:#FFB4AB; --bad-bg:#4A2220; --warn:#FFD98A; --warn-bg:#4A3A12; --ok:#9BE0B8; --ok-bg:#1F3D2C; color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:
-  radial-gradient(circle at 0 0,var(--mint) 0 230px,transparent 231px) no-repeat,
-  radial-gradient(circle at 100% 0,var(--sun) 0 260px,transparent 261px) no-repeat,
-  radial-gradient(circle at 0 100%,var(--mint) 0 190px,transparent 191px) no-repeat,
-  radial-gradient(circle at 100% 100%,var(--sun) 0 210px,transparent 211px) no-repeat,
+  radial-gradient(circle at 0 0,var(--blob-mint) 0 230px,transparent 231px) no-repeat,
+  radial-gradient(circle at 100% 0,var(--blob-sun) 0 260px,transparent 261px) no-repeat,
+  radial-gradient(circle at 0 100%,var(--blob-mint) 0 190px,transparent 191px) no-repeat,
+  radial-gradient(circle at 100% 100%,var(--blob-sun) 0 210px,transparent 211px) no-repeat,
   var(--bg);
   color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45}
 h1,h2,h3{font-family:var(--font-display);font-weight:700;text-wrap:balance;margin:0}
@@ -179,6 +179,7 @@ details.panel summary{cursor:pointer;font-weight:800}
 <section id="cards" aria-label="Tabela dos cães">
 <style>
 #grupos{display:flex;flex-direction:column;gap:34px}
+.dica-toque{margin:0 0 14px;font-weight:700;font-size:15px}
 .grupo-caes{display:flex;flex-direction:column;gap:12px}
 .head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .cols{display:grid;grid-template-columns:minmax(220px,2fr) minmax(86px,.7fr) repeat(4,minmax(112px,1fr));align-items:center}
@@ -226,6 +227,7 @@ details.panel summary{cursor:pointer;font-weight:800}
   .cel .rot{display:block}
 }
 </style>
+<p class="muted dica-toque">Toque numa data para marcar a dose como dada hoje ou para corrigir as datas.</p>
 <div id="grupos"></div>
 </section>
 
@@ -233,7 +235,7 @@ details.panel summary{cursor:pointer;font-weight:800}
 <style>
 #arte{display:flex;flex-direction:column;gap:14px}
 .arte-grid{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:22px;align-items:start}
-#art-canvas{width:100%;height:auto;border-radius:20px;border:3px solid var(--tan-soft);background:#FFF6DA}
+#art-canvas{width:100%;height:auto;border-radius:20px;border:3px solid var(--tan-soft);background:#FFFDF7}
 .arte-side{display:flex;flex-direction:column;gap:14px}
 .arte-side p{margin:0}
 .arte-side h3{font-size:20px}
@@ -444,7 +446,7 @@ function tarefas(){
   for(const d of dogs)for(const it of ITENS){
     const x=d[it.k]; if(!x||!x.proxima)continue;
     add("dose",it.k,x.proxima,d);
-    if(it.k==="antipulga"&&!x.pedido)add("pedir",it.k,somaDias(x.proxima,-cfg.antipulga.aviso),d);
+    if(it.k==="antipulga"&&!x.pedido&&x.proxima>=hoje())add("pedir",it.k,somaDias(x.proxima,-cfg.antipulga.aviso),d);
   }
   return [...mapa.values()].sort((a,b)=>a.data.localeCompare(b.data)||(a.tipo==="pedir"?-1:1));
 }
@@ -539,7 +541,7 @@ function celula(d,it){
     ico(it.spr,36),
     el("span",{class:"dt"},x.proxima?fmt(x.proxima):"sem data"),
     el("span",{class:"st"},s.txt),
-    it.k==="antipulga"&&x.proxima?el("span",{class:"sub"},"pedir até "+fmtCurto(somaDias(x.proxima,-cfg.antipulga.aviso))+(x.pedido?" (já pedido)":"")):null);
+    it.k==="antipulga"&&x.proxima&&x.proxima>=hoje()?el("span",{class:"sub"},"pedir até "+fmtCurto(somaDias(x.proxima,-cfg.antipulga.aviso))+(x.pedido?" (já pedido)":"")):null);
   let painel=null;
   if(aberto){
     const u=el("input",{type:"date",id:"u-"+chave,value:x.ultima||""});
@@ -694,8 +696,8 @@ function desenharArte(cv){
   const H=topo+cab+gap+n*(linha+gap)+170;
   cv.width=W;cv.height=H;
   const c=cv.getContext("2d");
-  c.fillStyle="#FFF6DA";c.fillRect(0,0,W,H);
-  bola(c,0,0,250,"#DCEFE6");bola(c,W,0,270,"#FFE9A8");bola(c,0,H,200,"#DCEFE6");bola(c,W,H,220,"#FFE9A8");
+  c.fillStyle="#FFFDF7";c.fillRect(0,0,W,H);
+  bola(c,0,0,250,"#EEF8F3");bola(c,W,0,270,"#FFF6DC");bola(c,0,H,200,"#EEF8F3");bola(c,W,H,220,"#FFF6DC");
   sp(c,"boneL",26,22,70);sp(c,"boneR",W-26-76,20,72);
   // faixa do título
   rr(c,232,58,616,138,30);c.fillStyle="#FFE9A8";c.fill();c.lineWidth=4;c.strokeStyle="#D2B16A";c.stroke();
