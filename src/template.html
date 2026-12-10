@@ -244,6 +244,11 @@ details.panel summary{cursor:pointer;font-weight:800}
   .cel{border-top:2px solid var(--tan-soft)}
   .cel:nth-of-type(odd){border-left:0}
   .cel .rot{display:block}
+  .linha>*{order:2}
+  .linha>.c-dog{order:0}
+  .linha>.edit{order:1;border-top:2px solid var(--tan-soft)}
+  .edit .form label{flex:1 1 100%}
+  .edit .form input,.edit .form select{width:100%}
 }
 </style>
 <p class="muted dica-toque">Toque numa data para marcar a dose como dada hoje ou para corrigir as datas.</p>
@@ -555,7 +560,7 @@ function celula(d,it){
   const s=situacao(x.proxima,cfg[it.k].aviso);
   const chave=d.id+":"+it.k, aberto=abertoItem===chave;
   const cel=el("button",{class:"cel "+s.cls,type:"button","aria-expanded":aberto?"true":"false",
-    onclick:()=>{abertoItem=aberto?null:chave;renderGrupos()}},
+    onclick:()=>{abertoItem=aberto?null:chave;renderGrupos();if(!aberto)mostrarAberto(".painel-item")}},
     el("span",{class:"rot"},it.label.replace(" e carrapatos","")),
     ico(it.spr,36),
     el("span",{class:"dt"},x.proxima?fmt(x.proxima):"sem data"),
@@ -607,8 +612,9 @@ function editorCao(d){
         try{await db.doc("dogs/"+d.id).delete()}catch(e){aviso("Não consegui remover agora.")}}},"Confirmar remoção")
     :el("button",{class:"btn small ghost",type:"button",onclick:()=>{confirmaRemover=d.id;renderGrupos()}},"Remover cão");
   return el("div",{class:"edit"},el("div",{class:"form"},
+    el("label",{class:"larga"},"Observações",obs),
     el("label",{},"Nome",nome),el("label",{},"Apelido",ap),el("label",{},"Peso (kg)",kg),
-    el("label",{},"Grupo",grupo),el("label",{},"Desenho",foto),el("label",{},"Foto do seu aparelho",arq),el("label",{class:"larga"},"Observações",obs)),
+    el("label",{},"Grupo",grupo),el("label",{},"Desenho",foto),el("label",{},"Foto do seu aparelho",arq)),
     el("div",{class:"form"},msg,semFoto,
     el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{
       d.nome=nome.value.trim()||"Sem nome";d.apelido=ap.value.trim();d.grupo=grupo.value;
@@ -625,7 +631,7 @@ function linhaCao(d){
   return el("article",{class:"linha cols"},
     el("div",{class:"c-dog"},fotoEl(d),
       el("div",{class:"nm"},el("b",{},d.nome),d.apelido?el("span",{},"("+d.apelido+")"):null,
-        el("button",{class:"btn small ghost",type:"button",onclick:()=>{abertoCao=abertoCao===d.id?null:d.id;fotoPendente=undefined;confirmaRemover=null;renderGrupos()}},"Editar"))),
+        el("button",{class:"btn small ghost",type:"button","aria-expanded":abertoCao===d.id?"true":"false",onclick:()=>{const abrir=abertoCao!==d.id;abertoCao=abrir?d.id:null;fotoPendente=undefined;confirmaRemover=null;renderGrupos();if(abrir)mostrarAberto(".edit")}},abertoCao===d.id?"Fechar":"Editar"))),
     el("div",{class:"c-peso"},ico("iscale",34),el("span",{},d.peso?"~"+d.peso+" kg":"—")),
     cels.map(c=>c.cel),
     cels.map(c=>c.painel),
@@ -637,6 +643,11 @@ async function novoCao(grupo){
   const id="d"+Date.now().toString(36);
   const novo={id,ordem:dogs.reduce((m,d)=>Math.max(m,d.ordem||0),0)+1,nome:"Novo cão",apelido:"",foto:"",grupo};
   abertoCao=id;await gravarCao(novo);
+}
+function mostrarAberto(sel){
+  const alvo=document.querySelector("#grupos "+sel);if(!alvo)return;
+  const r=alvo.getBoundingClientRect();
+  if(r.top<70||r.bottom>innerHeight)alvo.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:r.height>innerHeight*.8?"start":"center"});
 }
 function renderGrupos(){
   const box=$("grupos");box.replaceChildren();
