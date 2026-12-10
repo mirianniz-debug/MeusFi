@@ -139,13 +139,16 @@ img{max-width:100%}
 #turma h2,#momentos h2{font-size:28px}
 .turma-lista{display:flex;gap:14px;overflow-x:auto;padding:6px 4px 10px;scroll-snap-type:x proximity}
 @media (min-width:760px){.turma-lista{flex-wrap:wrap;overflow:visible;justify-content:center;gap:10px}}
-.retrato{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:106px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;scroll-snap-align:start}
+.retrato{all:unset;position:relative;box-sizing:border-box;cursor:pointer;flex:none;width:106px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;scroll-snap-align:start}
 .retrato .aro{width:96px;height:96px;border-radius:50%;border:4px solid var(--surface);box-shadow:0 0 0 3px var(--tan);overflow:hidden;background:var(--mint);display:grid;place-items:center;transition:transform .2s ease}
 .retrato.casa .aro{box-shadow:0 0 0 3px var(--brand)}
 .retrato .aro img{width:100%;height:100%;object-fit:cover;display:block}
 .retrato .aro img.des{object-fit:contain;padding:6px}
 .retrato:hover .aro{transform:translateY(-3px) rotate(-2deg)}
 .retrato:focus-visible .aro{outline:3px solid var(--brand);outline-offset:3px}
+.retrato .trocar{position:absolute;top:68px;left:74px;width:30px;height:30px;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18);display:grid;place-items:center;font-style:normal;font-size:15px}
+.retrato[disabled]{cursor:default}.retrato[disabled] .trocar{display:none}
+.dica-turma,.turma-msg{margin:0;font-size:14px}.turma-msg:empty{display:none}.turma-msg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .retrato b{font-family:var(--font-display);font-size:18px;line-height:1.1}
 .retrato span{font-size:12px;color:var(--muted);font-weight:800;line-height:1.2}
 .legenda-turma{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--muted)}
@@ -153,7 +156,10 @@ img{max-width:100%}
 @media (prefers-reduced-motion:reduce){.retrato .aro{transition:none}.retrato:hover .aro{transform:none}}
 </style>
 <h2 id="h-turma">Conheça a turma</h2>
+<p class="muted dica-turma">Toque numa foto para trocar por outra do seu celular.</p>
+<input type="file" id="turma-arq" accept="image/*" hidden>
 <div class="turma-lista" id="turma-lista"></div>
+<p class="muted turma-msg" id="turma-msg" role="status"></p>
 <div class="legenda-turma"><span><i style="background:var(--tan)"></i>Secretaria de Obras</span><span><i style="background:var(--brand)"></i>Cães de casa</span></div>
 </section>
 
@@ -627,12 +633,12 @@ function celula(d,it){
   }
   return{cel,painel};
 }
-function lerFoto(file){
+function lerFoto(file,lado=240){
   return new Promise((ok,no)=>{
     const fr=new FileReader();
     fr.onload=()=>{const im=new Image();
-      im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=240;
-        c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);ok(c.toDataURL("image/jpeg",.82))};
+      im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=lado;
+        c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,lado,lado);ok(c.toDataURL("image/jpeg",.82))};
       im.onerror=no;im.src=fr.result};
     fr.onerror=no;fr.readAsDataURL(file);
   });
@@ -725,6 +731,7 @@ function editorCao(d){
     const f=e.target.files&&e.target.files[0];if(!f)return;
     try{fotoPendente=await lerFoto(f);msg.textContent="Foto pronta. Toque em Salvar."}catch(err){msg.textContent="Não consegui ler essa imagem."}}});
   const semFoto=FOTO_OK(d.fotoData)?el("button",{class:"btn small ghost",type:"button",onclick:()=>{fotoPendente=null;msg.textContent="A foto será removida ao salvar."}},"Remover foto"):null;
+  const volta=FOTO_OK(d.retrato)?el("button",{class:"btn small ghost",type:"button",disabled:!podeGravar(),onclick:async()=>{delete d.retrato;await gravarCao(d);renderTudo()}},"Voltar à foto original da turma"):null;
   const rem=confirmaRemover===d.id
     ?el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{
         confirmaRemover=null;abertoCao=null;
@@ -734,7 +741,7 @@ function editorCao(d){
     el("label",{class:"larga"},"Observações",obs),
     el("label",{},"Nome",nome),el("label",{},"Apelido",ap),el("label",{},"Peso (kg)",kg),
     el("label",{},"Grupo",grupo),el("label",{},"Desenho",foto),el("label",{},"Foto do seu aparelho",arq)),
-    el("div",{class:"form"},msg,semFoto,
+    el("div",{class:"form"},msg,semFoto,volta,
     el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{
       d.nome=nome.value.trim()||"Sem nome";d.apelido=ap.value.trim();d.grupo=grupo.value;
       if(kg.value==="")delete d.peso;else d.peso=Number(kg.value);
@@ -988,10 +995,19 @@ async function salvarArquivo(nome,dados,msgId){
 
 /* ---------- turma, momentos e foto ampliada ---------- */
 function srcRetrato(d){
+  if(FOTO_OK(d.retrato))return{src:d.retrato,des:false};
   if(FOTO_OK(d.fotoData))return{src:d.fotoData,des:false};
   if(d.foto&&RETRATOS.has(d.foto))return{src:"fotos/"+d.foto+".jpg",des:false};
   if(d.foto&&IMG_B64[d.foto])return{src:"data:image/png;base64,"+IMG_B64[d.foto],des:true};
   return null;
+}
+let retratoDe=null;
+async function trocarRetrato(file){
+  const d=dogs.find(x=>x.id===retratoDe);const m=$("turma-msg");if(!d||!file)return;
+  let nova;try{nova=await lerFoto(file,400)}catch(e){m.replaceChildren("Não consegui ler essa imagem. Tente outra foto.");return}
+  const antes=d.retrato;d.retrato=nova;await gravarCao(d);renderTudo();
+  m.replaceChildren("Foto de "+d.nome+" trocada. ",el("button",{class:"btn small ghost",type:"button",onclick:async()=>{
+    if(antes)d.retrato=antes;else delete d.retrato;await gravarCao(d);renderTudo();m.replaceChildren("Pronto, voltou a foto anterior de "+d.nome+".")}},"Desfazer"));
 }
 function renderTurma(){
   const box=$("turma-lista");
@@ -1000,9 +1016,9 @@ function renderTurma(){
     const r=srcRetrato(d);
     const leg=d.nome+(d.apelido?" ("+d.apelido+")":"");
     const img=r?el("img",{src:r.src,alt:"",class:r.des?"des":null,loading:"lazy",width:"96",height:"96"}):ico("paw",40);
-    return el("button",{class:"retrato "+grupoDe(d),type:"button","aria-label":"Ver foto de "+leg,disabled:!r,
-      onclick:()=>r&&abrirFoto(r.src,leg)},
-      el("div",{class:"aro"},img),el("b",{},d.nome),d.apelido?el("span",{},d.apelido):null);
+    return el("button",{class:"retrato "+grupoDe(d),type:"button","aria-label":"Trocar a foto de "+leg,disabled:!podeGravar(),
+      onclick:()=>{retratoDe=d.id;$("turma-arq").value="";$("turma-arq").click()}},
+      el("div",{class:"aro"},img),el("i",{class:"trocar","aria-hidden":"true"},"📷"),el("b",{},d.nome),d.apelido?el("span",{},d.apelido):null);
   }));
 }
 function renderMomentos(){
@@ -1093,6 +1109,7 @@ $("bulk-go").addEventListener("click",async()=>{
   for(const d of dogs)if(ids.has(d.id))await registrar(d,k,data);
 });
 $("art-mode").addEventListener("change",agendarArte);
+$("turma-arq").addEventListener("change",e=>trocarRetrato(e.target.files&&e.target.files[0]));
 $("art-titulo").addEventListener("input",()=>{tituloSujo=true;agendarArte()});
 $("art-msg").addEventListener("input",agendarArte);
 $("sel-obra").addEventListener("click",()=>escolher(d=>grupoDe(d)==="obra"));

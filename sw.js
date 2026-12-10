@@ -1,7 +1,7 @@
 /* Meus Fí: guarda o site no aparelho para abrir mesmo sem internet.
    Páginas e fotos: tenta a internet primeiro (para pegar a versão nova) e usa a cópia guardada se estiver sem sinal.
    Fontes do Google: usa a cópia guardada primeiro. */
-const CACHE = "meus-fi-v7";
+const CACHE = "meus-fi-v8";
 const BASE = [
   "./", "./index.html", "./manifest.json",
   "./icones/icone-192.png", "./icones/icone-512.png", "./icones/apple-touch-icon.png", "./icones/favicon-48.png",
