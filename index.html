@@ -236,6 +236,26 @@ details.panel summary{cursor:pointer;font-weight:800}
 .form textarea{width:100%;resize:vertical;font:inherit;font-weight:600}
 .form label.larga{flex:1 1 100%}
 .painel-item .form,.edit .form{margin-top:0}
+/* diário de saúde */
+.nm-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.selo{display:inline-block;margin-top:2px;background:var(--warn-bg);color:var(--warn);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800}
+.diario{grid-column:1/-1;background:var(--bg);border-top:2px solid var(--tan-soft);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.diario-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.diario-topo b{font-family:var(--font-display);font-size:19px}
+.notas{display:flex;flex-direction:column;gap:10px}
+.nota{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--surface);border:2px solid var(--tan-soft);border-radius:18px;padding:10px 12px}
+.nota-ic{width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:20px}
+.nota-corpo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nota-corpo p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+.nota-extras,.nota-acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nota-foto{all:unset;box-sizing:border-box;cursor:pointer;width:96px;height:96px;border-radius:12px;overflow:hidden;border:2px solid var(--tan-soft)}
+.nota-foto:focus-visible{outline:3px solid var(--brand)}
+.nota-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.nota-form{background:var(--surface);border:2px dashed var(--tan);border-radius:18px;padding:12px}
+.nota-form .form{margin-top:0}
+.nota-form .form+.form{margin-top:10px}
+.nota-form .form label{flex:1 1 200px}
+.nota-form .form label.larga{flex:1 1 100%}
 @media (max-width:900px){
   .thead{display:none}
   .cols{grid-template-columns:1fr 1fr}
@@ -248,6 +268,9 @@ details.panel summary{cursor:pointer;font-weight:800}
   .linha>.c-dog{order:0}
   .linha>.edit{order:1;border-top:2px solid var(--tan-soft)}
   .edit .form label{flex:1 1 100%}
+  .linha>.diario{order:1;border-top:2px solid var(--tan-soft)}
+  .nota-form .form label{flex:1 1 100%}
+  .nota-form .form input,.nota-form .form select{width:100%}
   .edit .form input,.edit .form select{width:100%}
 }
 </style>
@@ -287,7 +310,7 @@ details.panel summary{cursor:pointer;font-weight:800}
 <label>Coluna do antipulga mostra
 <select id="art-mode"><option value="ultima">Última aplicação</option><option value="proxima">Próxima aplicação</option></select></label>
 </div>
-<div class="btn-row"><button class="btn" id="dl-png" type="button">Baixar imagem</button></div>
+<div class="btn-row"><button class="btn" id="share-png" type="button" hidden>Compartilhar no WhatsApp…</button><button class="btn" id="dl-png" type="button">Baixar imagem</button></div>
 <p class="muted" id="png-msg" role="status"></p>
 <h3>Lembretes na agenda</h3>
 <p class="muted">Gera um arquivo .ics com todas as datas futuras e os avisos antes de cada uma, incluindo o aviso para pedir o antipulga. Abra o arquivo no celular ou importe no Google Agenda.</p>
@@ -472,6 +495,10 @@ function tarefas(){
     add("dose",it.k,x.proxima,d);
     if(it.k==="antipulga"&&!x.pedido&&x.proxima>=hoje())add("pedir",it.k,somaDias(x.proxima,-cfg.antipulga.aviso),d);
   }
+  for(const d of dogs)for(const n of d.diario||[]){
+    if(n.retorno&&!n.retornoFeito&&n.retorno>=somaDias(hoje(),-30))mapa.set("retorno|"+d.id+"|"+n.id,{tipo:"retorno",k:"diario",data:n.retorno,dogs:[d],nota:n});
+    if(n.ate&&n.ate>=hoje())mapa.set("tratamento|"+d.id+"|"+n.id,{tipo:"tratamento",k:"diario",data:n.ate,dogs:[d],nota:n});
+  }
   return [...mapa.values()].sort((a,b)=>a.data.localeCompare(b.data)||(a.tipo==="pedir"?-1:1));
 }
 
@@ -503,7 +530,21 @@ function renderResumo(){
 
 /* ---------- agenda ---------- */
 const MESES=["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+function cartaoDiario(t){
+  const d=t.dogs[0],n=t.nota,ret=t.tipo==="retorno",tp=tipoDiario(n.tipo);
+  const s=ret?situacao(t.data,7):{cls:"warn",txt:"até "+fmtCurto(t.data)};
+  const resumo=(n.texto||"").split("\n")[0];
+  const acao=ret
+    ?el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{n.retornoFeito=true;await gravarCao(d)}},"Já fui")
+    :el("button",{class:"btn small ghost",type:"button",onclick:()=>abrirDiario(d.id)},"Ver diário");
+  return el("div",{class:"task "+(s.cls==="bad"||s.cls==="warn"?s.cls:"")},
+    el("div",{class:"cal"},el("b",{},t.data.slice(8,10)),el("span",{},MESES[Number(t.data.slice(5,7))-1]+" "+t.data.slice(2,4))),
+    el("div",{class:"what"},el("b",{},ret?"Retorno ao veterinário":tp[2]+" Em tratamento"),
+      el("span",{},d.nome+(resumo?" · "+(resumo.length>70?resumo.slice(0,70)+"…":resumo):""))),
+    el("div",{class:"act"},el("span",{class:"pill "+s.cls},s.txt),acao));
+}
 function cartaoTarefa(t){
+  if(t.k==="diario")return cartaoDiario(t);
   const item=ITENS.find(i=>i.k===t.k);
   const dose=t.tipo==="dose";
   const s=situacao(t.data,dose?cfg[t.k].aviso:7);
@@ -523,6 +564,7 @@ function renderAgenda(){
   if(!ts.length){box.append(el("p",{class:"muted"},"Nenhuma data cadastrada ainda."));return}
   const urg=[],breve=[],depois=[];
   for(const t of ts){
+    if(t.tipo==="tratamento"){urg.push(t);continue}
     const s=situacao(t.data,t.tipo==="dose"?cfg[t.k].aviso:7);
     if(s.cls==="bad"||s.cls==="warn")urg.push(t);
     else if(diasAte(t.data,hoje())<=60)breve.push(t); else depois.push(t);
@@ -593,6 +635,81 @@ function lerFoto(file){
     fr.onerror=no;fr.readAsDataURL(file);
   });
 }
+/* ---------- diário de saúde ---------- */
+const TIPOS_DIARIO=[["consulta","Consulta","🩺"],["machucado","Machucado ou sintoma","🩹"],["remedio","Remédio","💊"],["exame","Exame","🔬"],["castracao","Castração","✂️"],["outro","Outro","📝"]];
+const tipoDiario=k=>TIPOS_DIARIO.find(t=>t[0]===k)||TIPOS_DIARIO[5];
+let abertoDiario=null,notaEditando=null,fotoNota=undefined,confirmaApagarNota=null;
+const emTratamento=d=>(d.diario||[]).some(n=>n.ate&&n.ate>=hoje());
+function abrirDiario(id){abertoDiario=id;abertoCao=null;notaEditando=null;confirmaApagarNota=null;renderGrupos();mostrarAberto(".diario")}
+function lerFotoNota(file){
+  return new Promise((ok,no)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();
+      im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");
+        c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72))};
+      im.onerror=no;im.src=fr.result};
+    fr.onerror=no;fr.readAsDataURL(file);
+  });
+}
+function formNota(d,n){
+  const data=el("input",{type:"date",value:n?n.data:hoje()});
+  const tipo=el("select",{},...TIPOS_DIARIO.map(t=>el("option",{value:t[0]},t[2]+" "+t[1])));tipo.value=n?n.tipo:"consulta";
+  const txt=el("textarea",{rows:"4",maxlength:"1000",placeholder:"O que aconteceu? Ex.: ferida na pata, a veterinária limpou e passou pomada."},n?n.texto||"":"");
+  const ate=el("input",{type:"date",value:n&&n.ate||""});
+  const ret=el("input",{type:"date",value:n&&n.retorno||""});
+  const msg=el("span",{class:"muted",role:"status"},n&&n.foto?"Esta anotação tem foto.":"");
+  const arq=el("input",{type:"file",accept:"image/*",onchange:async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{fotoNota=await lerFotoNota(f);msg.textContent="Foto pronta. Toque em Salvar anotação."}catch(err){msg.textContent="Não consegui ler essa imagem."}}});
+  const tirar=n&&n.foto?el("button",{class:"btn small ghost",type:"button",onclick:()=>{fotoNota=null;msg.textContent="A foto será removida ao salvar."}},"Remover foto"):null;
+  return el("div",{class:"nota-form"},
+    el("div",{class:"form"},
+      el("label",{},"Data",data),el("label",{},"Tipo",tipo),
+      el("label",{class:"larga"},"O que aconteceu",txt),
+      el("label",{},"Remédio ou tratamento até (opcional)",ate),
+      el("label",{},"Retorno ao veterinário (opcional)",ret),
+      el("label",{class:"larga"},"Foto da receita ou do machucado (opcional)",arq)),
+    el("div",{class:"form"},msg,tirar,
+      el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{
+        const t=txt.value.trim();
+        if(!t&&!fotoNota&&!(n&&n.foto)){msg.textContent="Escreva o que aconteceu.";txt.focus();return}
+        const nova={id:n?n.id:"n"+Date.now().toString(36),data:data.value||hoje(),tipo:tipo.value,texto:t};
+        if(ate.value)nova.ate=ate.value;
+        if(ret.value)nova.retorno=ret.value;
+        if(n&&n.retornoFeito&&nova.retorno===n.retorno)nova.retornoFeito=true;
+        const foto=fotoNota===null?null:(fotoNota||(n&&n.foto)||null);if(foto)nova.foto=foto;
+        d.diario=(d.diario||[]).filter(x=>x.id!==nova.id).concat([nova]);
+        notaEditando=null;fotoNota=undefined;await gravarCao(d);renderTudo()}},"Salvar anotação"),
+      el("button",{class:"btn small ghost",type:"button",onclick:()=>{notaEditando=null;fotoNota=undefined;renderGrupos()}},"Cancelar")));
+}
+function painelDiario(d){
+  const lista=[...(d.diario||[])].sort((a,b)=>b.data.localeCompare(a.data)||b.id.localeCompare(a.id));
+  const itens=lista.map(n=>{
+    if(notaEditando===n.id)return formNota(d,n);
+    const t=tipoDiario(n.tipo),extras=[];
+    if(n.ate)extras.push(el("span",{class:"pill "+(n.ate>=hoje()?"warn":"none")},(n.ate>=hoje()?"em tratamento até ":"tratamento até ")+fmt(n.ate)));
+    if(n.retorno)extras.push(el("span",{class:"pill "+(n.retornoFeito?"none":"ok")},"retorno "+fmt(n.retorno)+(n.retornoFeito?" · feito":"")));
+    const apagar=confirmaApagarNota===n.id
+      ?el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:async()=>{d.diario=(d.diario||[]).filter(x=>x.id!==n.id);confirmaApagarNota=null;await gravarCao(d);renderTudo()}},"Confirmar: apagar")
+      :el("button",{class:"btn small ghost",type:"button",onclick:()=>{confirmaApagarNota=n.id;renderGrupos()}},"Apagar");
+    return el("div",{class:"nota"},
+      el("div",{class:"nota-ic","aria-hidden":"true"},t[2]),
+      el("div",{class:"nota-corpo"},
+        el("b",{},fmt(n.data)+" · "+t[1]),
+        n.texto?el("p",{},n.texto):null,
+        extras.length?el("div",{class:"nota-extras"},extras):null,
+        n.foto?el("button",{class:"nota-foto",type:"button","aria-label":"Ampliar foto da anotação",onclick:()=>abrirFoto(n.foto,d.nome+" · "+fmt(n.data)+" · "+t[1])},el("img",{src:n.foto,alt:""})):null,
+        el("div",{class:"nota-acoes"},
+          el("button",{class:"btn small ghost",type:"button",onclick:()=>{notaEditando=n.id;fotoNota=undefined;confirmaApagarNota=null;renderGrupos()}},"Editar"),apagar)));
+  });
+  return el("div",{class:"diario"},
+    el("div",{class:"diario-topo"},el("b",{},"Diário de saúde · "+d.nome),
+      notaEditando==="nova"?null:el("button",{class:"btn small",type:"button",disabled:!podeGravar(),onclick:()=>{notaEditando="nova";fotoNota=undefined;confirmaApagarNota=null;renderGrupos();mostrarAberto(".nota-form")}},"+ Anotar")),
+    notaEditando==="nova"?formNota(d,null):null,
+    lista.length?el("div",{class:"notas"},itens):(notaEditando==="nova"?null:el("p",{class:"muted",style:"margin:0"},"Nenhuma anotação ainda. Use “+ Anotar” para registrar consultas, machucados, remédios e exames.")),
+    el("div",{class:"btn-row"},el("button",{class:"btn small ghost",type:"button",onclick:()=>{abertoDiario=null;notaEditando=null;renderGrupos()}},"Fechar diário")));
+}
 function editorCao(d){
   const nome=el("input",{type:"text",id:"n-"+d.id,value:d.nome||""});
   const ap=el("input",{type:"text",id:"a-"+d.id,value:d.apelido||""});
@@ -631,12 +748,17 @@ function linhaCao(d){
   return el("article",{class:"linha cols"},
     el("div",{class:"c-dog"},fotoEl(d),
       el("div",{class:"nm"},el("b",{},d.nome),d.apelido?el("span",{},"("+d.apelido+")"):null,
-        el("button",{class:"btn small ghost",type:"button","aria-expanded":abertoCao===d.id?"true":"false",onclick:()=>{const abrir=abertoCao!==d.id;abertoCao=abrir?d.id:null;fotoPendente=undefined;confirmaRemover=null;renderGrupos();if(abrir)mostrarAberto(".edit")}},abertoCao===d.id?"Fechar":"Editar"))),
+        emTratamento(d)?el("span",{class:"selo"},"💊 em tratamento"):null,
+        el("div",{class:"nm-btns"},
+          el("button",{class:"btn small ghost",type:"button","aria-expanded":abertoCao===d.id?"true":"false",onclick:()=>{const abrir=abertoCao!==d.id;abertoCao=abrir?d.id:null;abertoDiario=null;fotoPendente=undefined;confirmaRemover=null;renderGrupos();if(abrir)mostrarAberto(".edit")}},abertoCao===d.id?"Fechar":"Editar"),
+          el("button",{class:"btn small ghost",type:"button","aria-expanded":abertoDiario===d.id?"true":"false",onclick:()=>{if(abertoDiario===d.id){abertoDiario=null;notaEditando=null;renderGrupos()}else abrirDiario(d.id)}},
+            abertoDiario===d.id?"Fechar diário":"Diário"+((d.diario||[]).length?" ("+d.diario.length+")":""))))),
     el("div",{class:"c-peso"},ico("iscale",34),el("span",{},d.peso?"~"+d.peso+" kg":"—")),
     cels.map(c=>c.cel),
     cels.map(c=>c.painel),
     d.obs&&abertoCao!==d.id?el("div",{class:"obs"},el("b",{},"Observações: "),d.obs):null,
-    abertoCao===d.id?editorCao(d):null);
+    abertoCao===d.id?editorCao(d):null,
+    abertoDiario===d.id?painelDiario(d):null);
 }
 async function novoCao(grupo){
   if(!podeGravar())return;
@@ -696,7 +818,7 @@ function renderArteControles(){
       if(!tituloSujo)$("art-titulo").value=tituloAuto();
       agendarArte()}}),d.nome)));
   if(!tituloSujo)$("art-titulo").value=tituloAuto();
-  $("dl-png").disabled=!selecionados().length;
+  $("dl-png").disabled=$("share-png").disabled=!selecionados().length;
 }
 function escolher(fn){artSel=new Set(dogs.filter(fn).map(d=>d.id));if(!tituloSujo)$("art-titulo").value=tituloAuto();renderArteControles();agendarArte()}
 
@@ -798,7 +920,16 @@ function desenharArte(cv){
   sp(c,"paw",40,H-62,36);sp(c,"paw",W-76,H-62,36);
 }
 let tArte=0;
-function agendarArte(){clearTimeout(tArte);tArte=setTimeout(()=>desenharArte($("art-canvas")),60)}
+let arteBlob=null;
+function agendarArte(){clearTimeout(tArte);arteBlob=null;tArte=setTimeout(()=>{desenharArte($("art-canvas"));$("art-canvas").toBlob(b=>{arteBlob=b},"image/png")},60)}
+let podeCompartilhar=false;
+try{podeCompartilhar=NO_CLAUDE&&!!navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"t.png",{type:"image/png"})]})}catch(e){}
+async function compartilharArte(b){
+  const m=$("png-msg");m.textContent="";
+  try{
+    await navigator.share({files:[new File([b],"caes-"+hoje()+".png",{type:"image/png"})],title:$("art-titulo").value||"Meus Fí"});
+  }catch(e){m.textContent=e&&e.name==="AbortError"?"Compartilhamento cancelado.":"Não consegui compartilhar. Use Baixar imagem."}
+}
 
 /* ---------- arquivos ---------- */
 function dobrar(l){if(l.length<=74)return l;const p=[l.slice(0,74)];let i=74;while(i<l.length){p.push(" "+l.slice(i,i+73));i+=73}return p.join("\r\n")}
@@ -810,14 +941,20 @@ function montarICS(){
   let n=0;
   for(const t of tarefas()){
     if(t.data<hoje())continue;
-    const item=ITENS.find(i=>i.k===t.k),dose=t.tipo==="dose";
-    const titulo=dose?item.label+" – "+nomesGrupo(t.dogs):"Pedir antipulga (aplicar em "+fmtCurto(somaDias(t.data,cfg.antipulga.aviso))+")";
-    const desc=nomesGrupo(t.dogs)+(dose?"":". Faça o pedido hoje para aplicar em "+fmt(somaDias(t.data,cfg.antipulga.aviso))+".");
-    L.push("BEGIN:VEVENT","UID:"+t.tipo+"-"+t.k+"-"+t.data+"-"+t.dogs.map(d=>d.id).join("")+"@meus-fi","DTSTAMP:"+agora,
+    const item=ITENS.find(i=>i.k===t.k),dose=t.tipo==="dose",diario=t.k==="diario";
+    let titulo,desc;
+    if(diario){
+      titulo=(t.tipo==="retorno"?"Retorno ao veterinário – ":"Último dia do tratamento – ")+t.dogs[0].nome;
+      desc=t.nota.texto||"";
+    }else{
+      titulo=dose?item.label+" – "+nomesGrupo(t.dogs):"Pedir antipulga (aplicar em "+fmtCurto(somaDias(t.data,cfg.antipulga.aviso))+")";
+      desc=nomesGrupo(t.dogs)+(dose?"":". Faça o pedido hoje para aplicar em "+fmt(somaDias(t.data,cfg.antipulga.aviso))+".");
+    }
+    L.push("BEGIN:VEVENT","UID:"+t.tipo+"-"+t.k+"-"+t.data+"-"+t.dogs.map(d=>d.id).join("")+(t.nota?"-"+t.nota.id:"")+"@meus-fi","DTSTAMP:"+agora,
       "DTSTART;VALUE=DATE:"+compacto(t.data),"DTEND;VALUE=DATE:"+compacto(somaDias(t.data,1)),
       "SUMMARY:"+esc(titulo),"DESCRIPTION:"+esc(desc),
       "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(titulo),"TRIGGER:PT9H","END:VALARM");
-    const av=dose?cfg[t.k].aviso:0;
+    const av=dose?cfg[t.k].aviso:(t.tipo==="retorno"?1:0);
     if(av>0)L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc("Em "+av+" dias: "+titulo),"TRIGGER:-PT"+(av*24-9)+"H","END:VALARM");
     L.push("END:VEVENT");n++;
   }
@@ -957,6 +1094,12 @@ $("art-msg").addEventListener("input",agendarArte);
 $("sel-obra").addEventListener("click",()=>escolher(d=>grupoDe(d)==="obra"));
 $("sel-casa").addEventListener("click",()=>escolher(d=>grupoDe(d)==="casa"));
 $("sel-todos").addEventListener("click",()=>escolher(()=>true));
+if(podeCompartilhar){$("share-png").hidden=false;$("dl-png").classList.add("ghost")}
+$("share-png").addEventListener("click",()=>{
+  if(arteBlob){compartilharArte(arteBlob);return}
+  desenharArte($("art-canvas"));
+  $("art-canvas").toBlob(b=>{if(b)compartilharArte(b)},"image/png");
+});
 $("dl-png").addEventListener("click",()=>{
   desenharArte($("art-canvas"));
   $("art-canvas").toBlob(b=>{if(b)salvarArquivo("caes-"+hoje()+".png",b,"png-msg")},"image/png");
